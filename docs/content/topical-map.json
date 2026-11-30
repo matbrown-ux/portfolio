@@ -799,7 +799,7 @@
     {
       "order": 13,
       "planned_run": "2026-11-11",
-      "status": "in-review",
+      "status": "published",
       "branch": "article/ai-automation-pricing",
       "topic": "ai-automation",
       "cluster": "Foundations",
@@ -844,7 +844,7 @@
     {
       "order": 14,
       "planned_run": "2026-11-13",
-      "status": "in-review",
+      "status": "published",
       "branch": "article/design-tokens-explained",
       "topic": "design-systems",
       "cluster": "Design tokens",
@@ -1173,8 +1173,8 @@
     {
       "order": 21,
       "planned_run": "2026-11-30",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/google-reviews-for-small-business",
       "topic": "technical-seo",
       "cluster": "Local SEO and Google Business Profile",
       "role": "spoke",
