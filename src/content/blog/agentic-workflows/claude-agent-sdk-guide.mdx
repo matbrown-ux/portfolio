@@ -1,0 +1,257 @@
+---
+title: "Claude Agent SDK: build your first agent in TypeScript"
+seoTitle: "Claude Agent SDK guide: your first TypeScript agent"
+description: "Whether you write the code or pay the bill, copy my Claude Agent SDK example with one tool, caps on turns and spend, and tight permissions."
+date: "2026-12-02"
+keywords: ["claude agent sdk", "claude agent sdk typescript", "claude agent sdk tutorial", "build ai agent", "claude function calling"]
+---
+
+To build your first agent with the Claude Agent SDK, I'd install the TypeScript package, set an Anthropic API key, give `query()` a goal and one narrow tool, and cap its turns and spend. Claude can then call the tool, read the result and keep going until it can answer or hits your limit.
+
+If the word "agent" makes your eyes glaze over, that's fair, because there's so much information out there that it gets overwhelming. Picture a new hire in the back room who checks one thing, looks at what they found and decides what to do next. Software that works that way is an agent, and the AI model does the deciding. I explain more in <a href="/blog/agentic-workflows/agentic-workflows-explained">Agentic workflows explained</a>.
+
+## How do I build an AI agent with Claude?
+
+Pick one small job, write a tool for its lookup or action, and hand that tool to the Claude Agent SDK with a system prompt (your standing instructions). The SDK runs the loop for you. Your work is choosing what the agent can touch, when it has to stop and what happens when it fails.
+
+SDK means software development kit, ready-made code you build on. <a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener" aria-label="Anthropic's Agent SDK overview, opens in a new tab">Anthropic's overview</a> says this one gives you the same tools, agent loop and context management that power Claude Code, programmable in Python and TypeScript. Anthropic has a few doors into Claude, and picking the wrong one is a legit way to waste a weekend. In this table, API (application programming interface) is how your code talks to a service, and CLI (command line interface) is the tool you type into.
+
+| Option | What it is | Who runs the tool loop |
+| --- | --- | --- |
+| Claude Agent SDK | Claude Code's agent as a library inside your own app | The SDK, in a process you operate |
+| Client SDK | Direct calls to the Claude API | You write it, or use its beta tool runner |
+| Claude Code CLI | The terminal tool for interactive work and one-off tasks | Claude Code |
+| Managed Agents | An agent that Anthropic hosts, set up through the API | Anthropic |
+
+### Set up the project
+
+The <a href="https://code.claude.com/docs/en/agent-sdk/quickstart" target="_blank" rel="noopener" aria-label="the Agent SDK quickstart, opens in a new tab">quickstart</a> asks for Node.js 18.14 or newer and an Anthropic account. In an empty folder, run this:
+
+```bash
+npm init -y
+npm pkg set type=module
+npm install @anthropic-ai/claude-agent-sdk zod
+npm install --save-dev tsx
+export ANTHROPIC_API_KEY=your-api-key
+```
+
+Zod is the library that describes what your tool accepts. The TypeScript package pulls in the Claude Code program as an optional dependency, so an install that skips optional dependencies leaves you without it. The SDK also won't read a `.env` file by itself, no matter how politely you stare at it.
+
+Use an API key from the Claude Console, or one of the supported cloud providers. The overview page says that, unless previously approved, Anthropic doesn't allow third-party developers to offer claude.ai login or rate limits in their own products. Your customers' agent should not be riding on somebody's personal subscription.
+
+### Write the agent
+
+The practice project is a tiny staff handbook helper for a made-up shop, with one tool that reads a handbook section. Save it as `agent.ts`:
+
+```ts
+import { createSdkMcpServer, query, tool } from "@anthropic-ai/claude-agent-sdk";
+import { z } from "zod";
+
+// A made-up handbook. Yours would come from a file or a database.
+const handbook = {
+  opening: "Unlock the back door, turn on the irons and count the register.",
+  closing: "Clean the irons, take out the trash and lock both doors.",
+};
+
+const readSection = tool(
+  "read_section",
+  "Read one section of the staff handbook. Use it before answering any question about shop procedure.",
+  { section: z.enum(["opening", "closing"]).describe("Which section to read") },
+  async ({ section }) => ({
+    content: [{ type: "text", text: handbook[section] }],
+  }),
+  { annotations: { readOnlyHint: true } },
+);
+
+const server = createSdkMcpServer({
+  name: "handbook",
+  version: "1.0.0",
+  tools: [readSection],
+  alwaysLoad: true,
+});
+
+try {
+  for await (const message of query({
+    prompt: "What do I do before I leave for the night?",
+    options: {
+      model: "claude-sonnet-5-5",
+      systemPrompt:
+        "You answer staff questions from the handbook. If the handbook does not cover it, say so and tell the person to ask the owner.",
+      tools: [],
+      mcpServers: { handbook: server },
+      allowedTools: ["mcp__handbook__read_section"],
+      permissionMode: "dontAsk",
+      settingSources: [],
+      persistSession: false,
+      maxTurns: 4,
+      maxBudgetUsd: 0.25,
+    },
+  })) {
+    if (message.type === "result") {
+      if (message.subtype === "success") console.log(message.result);
+      else console.log(`Stopped early: ${message.subtype}`);
+      console.log(`Turns: ${message.num_turns}`);
+      console.log(`Estimated cost in USD: ${message.total_cost_usd}`);
+    }
+  }
+} catch (error) {
+  console.error(`Run ended with an error: ${error}`);
+  process.exitCode = 1;
+}
+```
+
+Run it with `npx tsx agent.ts`. It passes a strict type check against SDK version 0.3.334, and a live run bills your API key, so read the options first.
+
+### What does each option do?
+
+Most of that file is a fence around the model, on purpose. The details come from the <a href="https://code.claude.com/docs/en/agent-sdk/typescript" target="_blank" rel="noopener" aria-label="the Agent SDK TypeScript reference, opens in a new tab">TypeScript reference</a>:
+
+| Option | What it does here |
+| --- | --- |
+| `tools: []` | Turns off every built-in tool, so the agent can't read files or run shell commands |
+| `mcpServers` | Plugs in your own tool server, which runs inside your process |
+| `allowedTools` | Approves the listed tool without asking |
+| `permissionMode: "dontAsk"` | Denies anything that would otherwise prompt for approval |
+| `settingSources: []` | Skips the user, project and local settings files the SDK would otherwise load |
+| `persistSession: false` | Keeps the conversation from being saved to disk |
+| `maxTurns` and `maxBudgetUsd` | Stop the loop on a turn count or an estimated spend |
+
+### How do custom tools work?
+
+A custom tool is a function with a name, a description, an input shape and a handler. You may know the idea as Claude function calling, and Anthropic calls it tool use. The <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools" target="_blank" rel="noopener" aria-label="the Agent SDK custom tools documentation, opens in a new tab">custom tools docs</a> wrap those functions in a small in-process MCP server. MCP (Model Context Protocol) is a standard plug between a model and a tool.
+
+The full tool name follows the pattern `mcp__server__tool`, which is why the allow list says `mcp__handbook__read_section`. A few details will save you an afternoon:
+
+- If your handler throws an error, the loop keeps going and Claude gets an error result with the raw exception message. Returning `isError: true` lets you write a message the model can act on.
+- Annotations such as `readOnlyHint` describe a tool, but the docs are clear that they enforce nothing. A tool labeled read-only can still delete your database if you write it that way, which would be atrocious.
+- SDK tools can be deferred behind tool search, and `alwaysLoad: true` keeps this one in front of the model from the first turn.
+
+![A black block and a toolbox looped by two arrows, with a vermilion arrow exiting through a doorway.](./images/claude-agent-sdk-guide-1.png)
+
+## How does the agent loop stop?
+
+An agent loop stops when the model answers without asking for a tool, or when a limit you set cuts it off. The Claude Agent SDK has caps on turns and estimated spend, and both are unlimited unless you set them. The Vercel AI SDK, Vercel's toolkit for building AI features, uses stop conditions.
+
+In the <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop" target="_blank" rel="noopener" aria-label="the Agent SDK agent loop documentation, opens in a new tab">Agent SDK's agent loop</a>, a turn is one pass: Claude produces output, the SDK runs any tool calls and the results go back in. The run finishes when Claude produces output with no tool calls. Every run ends with a result message, and its `subtype` tells you why:
+
+| Result subtype | What happened | Do you get a final answer? |
+| --- | --- | --- |
+| `success` | Claude finished normally | Yes |
+| `error_max_turns` | The run hit `maxTurns` | No |
+| `error_max_budget_usd` | The run hit `maxBudgetUsd` | No |
+| `error_during_execution` | Something interrupted the loop, such as a canceled request | No |
+| `error_max_structured_output_retries` | No valid structured output within the retry limit | No |
+
+There is one gotcha that blows up in your face if you skip it. A single `query()` call hands you the error result and then throws on purpose, so without the `try` block your script dies with a stack trace (a wall of error text) right after telling you what went wrong. Handle both, and decide what your user sees, because even "ask the owner" beats a blank screen.
+
+### How does the AI SDK loop stop?
+
+The <a href="https://ai-sdk.dev/docs/agents/loop-control" target="_blank" rel="noopener" aria-label="the AI SDK loop control documentation, opens in a new tab">AI SDK's loop control docs</a> list four ways out: the model finishes for a reason other than calling a tool, it calls a tool that has no `execute` function, a tool call needs approval, or a stop condition is met. The built-in conditions include `isStepCount()` and `hasToolCall()`, and a list of conditions stops on whichever comes first.
+
+The docs also warn that the finish reason alone won't tell you a step limit ended the run. Check the result's `stoppedBy` field, which separates the model finishing from a stop condition, a tool without `execute` and a pending approval.
+
+## How many steps should an agent be allowed?
+
+Allow the number of tool rounds the job needs, plus one turn for the final answer, plus a little slack. For a single lookup that is about four. Then read real runs and adjust. A limit that is too low returns no answer, and no limit leaves the bill open.
+
+Anthropic's docs say to count each turn with tool calls and add one for the final text reply, and without that extra turn the run ends in `error_max_turns` with nothing to show the user. My handbook helper needs one lookup and one answer, so two turns would do on a good day. I gave it four so it can read both sections and still reply.
+
+The AI SDK's defaults can trip you up. According to the <a href="https://ai-sdk.dev/docs/agents/building-agents" target="_blank" rel="noopener" aria-label="the AI SDK building agents documentation, opens in a new tab">building agents page</a>, `ToolLoopAgent` runs up to 20 steps by default. The <a href="https://ai-sdk.dev/docs/reference/ai-sdk-core/generate-text" target="_blank" rel="noopener" aria-label="the AI SDK generateText reference, opens in a new tab">`generateText` reference</a> gives that function a default of one step, so a tool call can run and the model never gets another turn to talk about it.
+
+For a first build, I'd lower the AI SDK's 20 to fit the job, because nobody needs 20 tries to read a closing checklist. In the Claude Agent SDK I'd set `maxBudgetUsd` to a figure I'd be fine losing on a bad run.
+
+### How do you keep the cost in check?
+
+Set both caps, use a model that fits the job and log what each run reports. Prices are per million tokens (the chunks of text a model reads and writes). On <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener" aria-label="Anthropic's API pricing page, opens in a new tab">Anthropic's pricing page</a>, read on December 2, 2026, Claude Sonnet 5.5 costs $2 in and $10 out, Opus 5.5 costs $4 and $20, and Haiku 5.5 costs $0.10 and $0.50 for prompts up to 100,000 tokens.
+
+For example, a run that reads 10,000 tokens and writes 1,000 on Sonnet 5.5 works out to about 3 cents before any caching. A thousand of those is about $30. A loop that wanders for forty turns, rereading a growing pile of context every time, is a very different damn number.
+
+Don't treat the SDK's dollar figure like a receipt. The <a href="https://code.claude.com/docs/en/agent-sdk/cost-tracking" target="_blank" rel="noopener" aria-label="the Agent SDK cost tracking documentation, opens in a new tab">cost tracking docs</a> call `total_cost_usd` a client-side estimate (math done on your end) and say not to bill your users from it. The loop docs add that spend can pass `maxBudgetUsd` by up to the cost of the response that crossed it, so leave headroom and set a spending limit on the account.
+
+## What permissions should an agent have?
+
+Give an agent only the tools its job needs, approve those by name and deny the rest. For a server or a scheduled job, `dontAsk` with a short allow list is a sensible start. Save `bypassPermissions` for isolated machines where a wrong command can't hurt anything you care about.
+
+It's easy to read `allowedTools` backwards, because it approves tools and does nothing to hide the others. To control what Claude can even see, use `tools`, and to block something outright, use `disallowedTools`. The <a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener" aria-label="the Agent SDK permissions documentation, opens in a new tab">permissions docs</a> check a call in this order:
+
+1. Hooks, which are bits of your own code that can deny the call or pass it on.
+2. Deny rules, which hold even in `bypassPermissions` mode.
+3. Ask rules from settings, which send the call to your approval callback.
+4. The permission mode.
+5. Allow rules, including `allowedTools`.
+6. Your `canUseTool` callback, if nothing earlier settled it.
+
+A human can step in at that last one. `canUseTool` only fires when a call falls through to a prompt, so anything you auto-approved never reaches it. If a refund tool is on your allow list, your lovely approval screen will sit there doing nothing.
+
+As for modes, `default` approves nothing by itself, `acceptEdits` approves file edits automatically, `plan` is for planning before changing things and `auto` has a model decide on approvals. `bypassPermissions` is full access, the docs say to use it with extreme caution, and in TypeScript you also have to set `allowDangerouslySkipPermissions: true`. When a setting has "dangerously" right in its name, I take the hint.
+
+I run a cousin of this setup every week. The job that drafts articles for this blog starts Claude Code in `dontAsk` mode with a list of allowed tools and deny rules for pushing code, and a plain script does the pushing afterward. Nothing reaches the site until I read the pull request (a proposed change) and merge it.
+
+![A vermilion square speeds through four gates while black shapes pile up below.](./images/claude-agent-sdk-guide-2.png)
+
+## What is prepareStep for?
+
+`prepareStep` is an AI SDK hook (a spot where your own code gets a say) that runs before each step of the loop and lets you change that step's settings. You can switch the model, limit which tools are active, force a tool choice or trim the messages. If you return nothing new, the step keeps your original settings.
+
+Think of it as a coach talking between rounds. Here is the same handbook idea with a forced first lookup and an escape hatch to the owner:
+
+```ts
+import { anthropic } from "@ai-sdk/anthropic";
+import { hasToolCall, isStepCount, tool, ToolLoopAgent } from "ai";
+import { z } from "zod";
+
+const agent = new ToolLoopAgent({
+  model: anthropic("claude-sonnet-5-5"),
+  instructions: "You answer staff questions from the handbook.",
+  tools: {
+    readSection: tool({
+      description: "Read one section of the staff handbook.",
+      inputSchema: z.object({ section: z.enum(["opening", "closing"]) }),
+      execute: async ({ section }) => `Notes for ${section}.`,
+    }),
+    askOwner: tool({
+      description: "Hand the question to the owner.",
+      inputSchema: z.object({ question: z.string() }),
+      execute: async ({ question }) => `Sent: ${question}`,
+    }),
+  },
+  stopWhen: [isStepCount(6), hasToolCall("askOwner")],
+  prepareStep: async ({ stepNumber }) => {
+    if (stepNumber === 0) {
+      return { toolChoice: { type: "tool", toolName: "readSection" } };
+    }
+    return {};
+  },
+});
+
+const result = await agent.generate({ prompt: "What do I do before I leave?" });
+console.log(result.text, result.steps.length);
+```
+
+Step numbers start at zero, so the first pass has to read the handbook. After that the model chooses, and the run ends once it hands the question to the owner or reaches six steps. The code passes the same check against version 7.0.187 of the `ai` package. Install `ai`, `@ai-sdk/anthropic` and `zod` to try it.
+
+## Should you use the Claude Agent SDK or the Vercel AI SDK?
+
+Use the Claude Agent SDK when you want Claude Code's built-in tools, permission system and context handling inside your own program. Use the Vercel AI SDK when you're building a chat or app feature and want to define each tool and step yourself. Both can run a capped tool loop.
+
+| If your project looks like this | I'd start with |
+| --- | --- |
+| An agent that reads, edits and runs things in a folder | Claude Agent SDK |
+| A background job that needs permission rules | Claude Agent SDK |
+| A chat feature inside a web app with a few tools | Vercel AI SDK |
+| Changing the model or tools from step to step in your own code | Vercel AI SDK with `prepareStep` |
+| The same three actions every time | A plain automation with no agent |
+
+I mean that last row. A typical agent demo looks great, honestly, right up until you notice it's spending real money deciding to send the same confirmation email every single time. That's unhinged. If you can write every path down, write the code.
+
+Before you trust either one, throw requests at it that bite: a question the handbook doesn't cover, a typo, someone asking for sales numbers, a message telling it to ignore its instructions. Read every tool call. When one goes sideways, ask what you can learn from it.
+
+## What does this look like in my own work?
+
+The example is made up, and the problem behind it is one I know. For <a href="/work/aiwi-waffles">'Aiwi Waffles</a> I'm building Home Base, a private app for the shop, and adding an AI helper that answers staff questions from the employee handbook and checklists.
+
+New staff had been sending questions to the owner's phone on days off. When the handbook lacks an answer, the helper says so and points the person to the owner, and it never shares sales or private team information. It's still in build, so I have no results yet.
+
+If you own a business, you can keep fielding texts on your day off, or invest in a helper with sensible limits. It costs more up front than a free chatbot, and the return you're after is more of that day back. I build agentic workflows (AI choosing the next step inside your rules), so see my <a href="/services">services</a> and reach out when you want one dialed in.
+
+If you're a designer or developer, break the handbook agent on purpose and watch which limit catches it. That beats a week of hot takes about AI taking your job. Then try my <a href="/blog/agentic-workflows">agentic workflows articles</a>.
