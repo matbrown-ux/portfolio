@@ -799,7 +799,7 @@
     {
       "order": 13,
       "planned_run": "2026-11-11",
-      "status": "in-review",
+      "status": "published",
       "branch": "article/ai-automation-pricing",
       "topic": "ai-automation",
       "cluster": "Foundations",
@@ -844,7 +844,7 @@
     {
       "order": 14,
       "planned_run": "2026-11-13",
-      "status": "in-review",
+      "status": "published",
       "branch": "article/design-tokens-explained",
       "topic": "design-systems",
       "cluster": "Design tokens",
@@ -1265,8 +1265,8 @@
     {
       "order": 23,
       "planned_run": "2026-12-04",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/claude-code-design-without-figma",
       "topic": "ux-ui-design",
       "cluster": "Design to code handoff",
       "role": "spoke",

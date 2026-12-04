@@ -1,0 +1,122 @@
+---
+title: "Claude Code design without Figma: from a reference folder to a working site"
+seoTitle: "Claude Code design without Figma"
+description: "For designers and curious owners: my Claude Code design flow takes a Pinterest mood board and a client's notes all the way to a working page."
+date: "2026-12-04"
+keywords: ["claude code design", "claude code ui design", "claude code frontend design", "ai wireframing", "figma alternative"]
+---
+
+Yes, you can run a Claude Code design process without Figma, and it's how I work. I collect references in a folder, have Claude build from them, and rework the result until it has its own look. When a client needs wireframes, I make them with Claude, revise them until the client approves, and then design and build.
+
+## Can you design a website with Claude Code instead of Figma?
+
+You can, as long as somebody is still doing the designing. Claude Code is Anthropic's tool that reads your project files, writes code and runs commands when you ask in plain language. It can build the page you're describing, and your job is to know what good looks like and say when it isn't there.
+
+There's so much noise about AI design that it gets overwhelming. Figma is the design tool where you draw screens on a shared canvas before somebody (maybe you) turns them into code, and in my flow the design happens in the browser.
+
+| Step | Draw first in Figma | My flow with Claude Code |
+| --- | --- | --- |
+| Inspiration | A mood board beside the canvas | A reference folder Claude can open |
+| First layout | Frames placed by hand | A built page I react to |
+| Changing the structure | Drag and rearrange frames | Ask Claude to restructure the section |
+| Wireframes and user flows | Drawn by hand | Made with Claude, then revised with the client |
+| What you end with | A design file waiting for code | A working page and its code |
+
+## How do you give Claude Code design references?
+
+Put the images in a folder inside your project and point Claude at them, or drag, paste or name an image path in the chat. Then say what you want from each one: the layout from this, the type from that, the colors from a third. A reference with no instructions invites a copy.
+
+Anthropic's <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener" aria-label="Claude Code common workflows documentation, opens in a new tab">common workflows page</a> lists the ways in: drag an image into the window, paste it with Ctrl+V (Alt+V on Windows and on WSL, the Windows Subsystem for Linux), or give Claude the file path.
+
+When a client hasn't given me direction, I start on Pinterest with a search like "luxury web design", make a mood board and download the images into a reference folder. For dashboards I pull screens and whole screen flows from <a href="https://mobbin.com/" target="_blank" rel="noopener" aria-label="Mobbin, a library of app screens, opens in a new tab">Mobbin</a>, a library of screens from real apps. Read the terms of any library you pull from, and treat what you save as study material.
+
+The references give me a starting point, so I'm not sitting there placing things by hand. By the time the design is production ready it has changed completely, and what survives is certain layouts and ideas, which is how I always used inspiration anyway.
+
+On my creator portfolio builds, creators send me color palettes they found on Pinterest and examples of typography they like. I give Claude those references, we find the closest font, and if the one they're in love with has an open license, we use it. Checking that license is the least glamorous step, and skipping it is how a pretty font blows up in your face.
+
+A folder and a short note get you most of the way, and this is the shape I'd suggest:
+
+```text
+Read the images in ./references before you design anything.
+
+palette-01.png: take the colors only.
+layout-02.png: take the grid and the spacing, ignore the colors.
+type-03.png: find the closest open license font and tell me its license.
+
+The visitor is booking a table on their phone.
+Show me a plan first. Do not copy any reference outright.
+```
+
+In <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener" aria-label="Claude Code documentation on plan mode, opens in a new tab">plan mode</a>, Claude reads files and proposes a plan and makes no edits until you approve. It's the cheapest place to catch a bad idea.
+
+![Four shape cards drop into a folder, and a new page layout comes out.](./images/claude-code-design-without-figma-1.png)
+
+### How do you stop it from looking like every other AI site?
+
+Give it a point of view before it writes a line of code. Tell it who the visitor is, what they need to do, what mood you're after and what you refuse to ship. Then open the result in a browser, be picky about it, and send it back until it fits that business.
+
+Anthropic publishes a <a href="https://claude.com/plugins/frontend-design" target="_blank" rel="noopener" aria-label="Anthropic's frontend design plugin page, opens in a new tab">frontend design plugin</a> meant to produce interfaces that stand out from generic AI designs, and it has Claude settle the purpose, audience and aesthetic direction before coding. It's worth a try, and your own references and opinions still matter more.
+
+AI slop comes from the preschool version of this, where you type one prompt and ship whatever comes back, purple gradient and all. It looks great, honestly, right up until you notice it's wearing the same outfit as every other template on the internet, which is atrocious for a business that wants to be remembered.
+
+For checking the work, the <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener" aria-label="Claude Code best practices documentation, opens in a new tab">best practices page</a> suggests giving Claude something it can check, such as a browser screenshot next to a mockup. Your eyes are still the final judge, so look on a real phone too.
+
+One check you can put a number on is text contrast. The <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener" aria-label="W3C explanation of minimum contrast in WCAG 2.2, opens in a new tab">Web Content Accessibility Guidelines (WCAG) 2.2</a>, the web's shared accessibility standard, ask for at least 4.5:1 between normal text and its background, and 3:1 for large text, at level AA. That moody gray-on-gray from your mood board may be gorgeous and unreadable, so ask Claude to check it.
+
+## Do you still need wireframes when you design with AI?
+
+Often, yes, especially with a client. A wireframe is a plain sketch of what goes where and how someone moves through it. It keeps the conversation on structure before anyone falls in love with a color. What AI changes is how fast you can make one and throw it away.
+
+Nielsen Norman Group, a user experience research firm, says <a href="https://www.nngroup.com/articles/draw-wireframe-even-if-you-cant-draw/" target="_blank" rel="noopener" aria-label="Nielsen Norman Group article on drawing wireframes, opens in a new tab">wireframes show a user path, page layout and information hierarchy</a>, and can be rough or detailed. <a href="https://balsamiq.com/blog/wireframe-vs-mockup-vs-prototype/" target="_blank" rel="noopener" aria-label="Balsamiq on wireframes, mockups and prototypes, opens in a new tab">Balsamiq</a>, which sells a wireframing tool, argues for using them even when AI generates the screens, because a polished screen can look right and still be wrong.
+
+I don't drag out frames and build wireframes and user flows by hand anymore. I prompt Claude to restructure parts of the site the way I want, and more of that happens while I'm in a creative flow, so the design doesn't go stale. When a client needs wireframes or user flow screens, this is the loop:
+
+1. Make the wireframes or user flow screens with Claude.
+2. Send them to the client and collect revision requests.
+3. Rework them and send a version 2.
+4. Once the client approves, design and build from those wireframes.
+
+The client matters most in step 2. A person who runs a business knows things about their customers that no model and no designer will guess, and a gray box is easy to argue with.
+
+If you're using AI wireframing for your own business, ask one question of every screen: what is my visitor trying to do here? The website is for the customer, and the owner isn't the one buying.
+
+![Blank pages linked by arrows lead to a finished page beside a stamp.](./images/claude-code-design-without-figma-2.png)
+
+## When should a design system come in?
+
+After you know the direction. A design system is your set of repeated decisions, such as colors, type, spacing and buttons, written down so every page agrees. I find it much easier to set one up once the build has a direction than before there's any wireframe or any understanding of how the site is organized.
+
+Think of it like working out a boulder problem. You try moves first, and once one works, you remember it. Writing rules for moves you haven't tried is just guessing in a nicer font.
+
+When you save a color or a size under a name, so you can change it in one place, that's a design token. This site is a small working example. Its colors live in one Cascading Style Sheets (CSS) file as <a href="https://tailwindcss.com/docs/theme" target="_blank" rel="noopener" aria-label="Tailwind CSS documentation on theme variables, opens in a new tab">Tailwind CSS theme variables</a>, and Tailwind, the styling toolkit I use, turns them into classes:
+
+```css
+@theme {
+  --color-ivory: #f4f0e6;
+  --color-ink: #0c0c0c;
+  --color-vermilion: #f86343;
+  --color-stone: #e4dfd3;
+}
+```
+
+Claude also needs to hear the rules every session. A `CLAUDE.md` file in your project is where those go, and Anthropic's <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener" aria-label="Claude Code documentation on memory files, opens in a new tab">memory documentation</a> says to aim for under 200 lines and that the file is context, so it can't force anything. This site's project folder has one, and it names the single accent color. If a rule must never break, back it with a test or a build check.
+
+For more, read <a href="/blog/design-systems/how-to-create-a-design-system">how to create a design system for a small team</a> and <a href="/blog/design-systems/design-tokens-explained">design tokens explained</a>.
+
+## Do you need the Figma MCP server?
+
+No, unless your team's official design lives in a Figma file. A standard way for an AI app to plug into outside tools is called the Model Context Protocol (MCP), and Figma's server uses it to hand Claude your frames, variables and layout data. I don't work that way, because my reference flow does the job.
+
+Here's the fair case for it. <a href="https://www.figma.com/resource-library/claude-code-for-designers/" target="_blank" rel="noopener" aria-label="Figma's guide to Claude Code for designers, opens in a new tab">Figma's own guide</a> starts from a Figma file, and its <a href="https://developers.figma.com/docs/figma-mcp-server/" target="_blank" rel="noopener" aria-label="Figma MCP server developer documentation, opens in a new tab">server documentation</a> says Claude can pull variables, components and layout data from it. If your team already has an approved library, that beats describing it from memory. Check what kind of seat you have on your Figma plan before you count on it, though. Figma's <a href="https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/" target="_blank" rel="noopener" aria-label="Figma MCP server rate limits and access page, opens in a new tab">rate limits page</a> lists up to 20 tool calls a month for View and Collab seats, and up to 200 a day for Full and Dev seats on Professional and Organization plans (Enterprise gets more). Limits apply to tools that read data, and Figma says they can change.
+
+If you're hunting for a Figma alternative, be clear about which job you mean. A reference folder replaces a lot of my drawing time, but it doesn't give a team a shared canvas to argue over. If you're handing a finished design to a developer instead, my <a href="/blog/ux-ui-design/design-handoff-guide">design handoff guide</a> covers what they need from you.
+
+## How does this fit the work I do?
+
+I design interfaces and build them myself in production React, so nothing gets lost between design and code. You can see the reference habit in <a href="/work/portfolio-optimization">Portfolio Optimization</a>, a Vamp Network service where I design, write and build sites for user-generated content (UGC) creators, with three rounds of revisions on every build.
+
+AI is the best business partner I know of, if you train it on how you work. Research and a first design used to take me about two months, and now they take hours, which means I can throw out a direction I don't like without mourning it.
+
+If you own a business, you don't have to care whether a Figma file ever existed. You should care that the site works for your visitor and that somebody with taste made the calls. That's an investment with a return, and it's why it costs more than a $1,000 website. If you're a designer or developer worried about where this leaves you, lean in. Make a reference folder for a fake coffee shop tonight, let the first version be bad, and ask what you can learn from it. Your eye is the part that gets better.
+
+If you want a site or product designed and built this way, check out my <a href="/services">services</a> and reach out. If you'd rather keep learning, my <a href="/blog/agentic-workflows">articles on agentic workflows</a> are a good next stop.
