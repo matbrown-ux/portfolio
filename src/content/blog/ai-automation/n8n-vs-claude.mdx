@@ -1,0 +1,95 @@
+---
+title: "n8n vs Claude: which one to use for business automation"
+seoTitle: "n8n vs Claude: which to use for automation"
+description: "If you are deciding what to build an automation with, here is what each tool does, where each one breaks and how I use them together on a real booking flow."
+date: "2026-12-09"
+keywords: ["n8n claude", "n8n vs claude code", "n8n vs claude", "n8n ai agent"]
+---
+
+n8n and Claude do different jobs, so you don't have to pick one. n8n is the workflow that sits there and runs every time a form comes in. Claude is the helper that builds that workflow with you, and it stays out of the room once the workflow is live. I use Claude to build and n8n to run.
+
+## What is n8n, and what is Claude?
+
+n8n is a workflow tool: you connect steps in a chain, such as a form submission, an email and a follow-up, and it runs that chain on its own whenever something kicks it off. Claude is an AI model, and Claude Code is the version that works inside your project files and writes things for you. One runs a job. The other does the thinking and the typing.
+
+There's a lot of noise around this comparison, and it gets overwhelming fast, so here is the plain version. <a href="https://n8n.io/vs/claude-code/" target="_blank" rel="noopener" aria-label="n8n's comparison with Claude Code, opens in a new tab">n8n's own comparison page</a> says its workflows sit idle until a trigger fires, then they run and wait for the next one. A trigger is the event that starts the chain: a webhook, a new record or a timer. Claude Code works the other way around. It does its work when you ask it to, and then it stops.
+
+That is why "which one should I use" is a slightly odd question. It is like asking whether you need a contractor or a smoke detector: one builds things, and the other sits on the ceiling until something happens.
+
+![A robot arm sets the last block onto a chain of linked boxes, while a finished chain with one vermilion block slides along on its own.](./images/n8n-vs-claude-1.png)
+
+## Can Claude Code replace n8n?
+
+For a business that needs a workflow to run every day without anyone watching it, no, not on its own. Claude Code can write the logic, but something still has to listen for the trigger, run the steps on time, retry when a step fails and keep a log. n8n already does those parts.
+
+The strongest version of that answer comes from n8n, which has a reason to say it. Its comparison page states that Claude Code cannot replace n8n for production workflow automation "on its own" and adds that a team would have to own the hosting, scheduling and restart logic itself. A consulting firm that sells n8n builds says something similar in <a href="https://growwstacks.com/blog/stop-replacing-n8n-with-claude-code" target="_blank" rel="noopener" aria-label="GrowwStacks on replacing n8n with Claude Code, opens in a new tab">its own post</a>, and it also sells the work.
+
+So I'll give you my reasoning instead of a verdict from a vendor. If you write a script with Claude Code that sends an email when a form comes in, you now own a small program. Somebody has to host it, restart it when the server hiccups and read the code when it misbehaves. In n8n the same job is a handful of boxes on a canvas, and the run history shows you which box failed. <a href="https://blog.n8n.io/should-i-use-claude-code-or-n8n/" target="_blank" rel="noopener" aria-label="the n8n blog on choosing between Claude Code and n8n, opens in a new tab">The n8n blog</a> makes the same point about custom code: it keeps running until the day it breaks, and then nobody wants to touch it.
+
+None of that makes Claude Code the weaker tool. If you want software with custom logic and no workflow at all, such as a small app for your own team, Claude Code is the right place to start.
+## Can Claude build n8n workflows?
+
+Yes. n8n has an official MCP server, and Claude Code can connect to it and build, edit and test workflows for you. MCP stands for Model Context Protocol, which is a standard way for an AI tool to plug into another program and use its features. Here the other program is n8n.
+
+The setup, according to <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server" target="_blank" rel="noopener" aria-label="n8n's documentation on connecting to its MCP server, opens in a new tab">n8n's documentation</a>, goes like this:
+
+1. An instance owner or admin turns on instance-level MCP access in the n8n settings.
+2. You connect the client, which can be Claude Code, using OAuth or an API key.
+3. You switch on MCP access for each workflow you want the client to see.
+
+That third step matters. The docs say clients can't read full workflow data, run a workflow or change one unless you explicitly enable MCP access for it. The same page notes that access isn't scoped to each client, so everything you enable is visible to everything you connect. And building and editing workflows needs a recent n8n version (2.13.0 or later at the time of writing), so check yours before you blame Claude.
+
+Once connected, Claude can use the tools n8n exposes. <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/mcp-server-tools-reference" target="_blank" rel="noopener" aria-label="n8n's MCP server tools reference, opens in a new tab">The tools reference</a> lists searching and reading workflows, running them in manual or production mode, testing with pinned sample data, publishing and unpublishing, and restoring an older version from the workflow's history. That last one matters more than it sounds: if Claude makes a change you don't like, you roll back and start over, and starting over costs you nothing.
+
+### What did this look like on a real job?
+
+I connected Claude to n8n through the n8n MCP server, and Claude built the workflow for a booking flow I built. n8n catches the data from the form submission, sends an automated email, then sends a follow-up email. That is the whole workflow, and I won't dress it up with numbers I don't have.
+
+What I want you to notice is who does what. Claude built it. At runtime the workflow runs on its own, and Claude does not run inside it. When a form comes in at 2am, nobody wakes Claude up. n8n catches the data and sends the email, the same way it did in testing.
+
+![A robot arm feeds a short chain of boxes into a square machine with a vermilion frame, and a line of small squares leaves it on its own.](./images/n8n-vs-claude-2.png)
+
+When I started with n8n it was extremely hard to learn, because there is so much you can customize and it got overwhelming. Once Claude Code did the setup and dialed everything in for me, it got a lot easier, and managing the workflows made sense because I understood how they worked. My advice is not to build n8n workflows on your own. Hook n8n up to Claude Code, have it structure the whole workflow from your goals, and import the file into n8n. You'll tweak some things as you go, but for the most part it just works.
+
+## Which is easier for a client to maintain?
+
+The n8n workflow, almost every time. A client can open it, see the boxes in order and find the failed step in the run history, even if they never write a line of code. A script that Claude wrote is shorter to describe and harder to hand over, because only a developer can read it, and handing a client a folder of code and saying "good luck" is a little criminal.
+
+Maintaining something means that in a year, when your form changes or your booking tool gets replaced, somebody can open it and fix one step without breaking the rest. <a href="https://blog.n8n.io/should-i-use-claude-code-or-n8n/" target="_blank" rel="noopener" aria-label="the n8n blog on choosing between Claude Code and n8n, opens in a new tab">The n8n blog</a> argues that a visual workflow survives a handover better than custom code, and I agree with it on that point, vendor or not.
+
+Here is how the two compare on the things a client usually cares about:
+
+| What you care about | n8n workflow | Script written by Claude Code |
+| --- | --- | --- |
+| Runs without you | Yes, from a trigger | Only if you host and schedule it |
+| Who can read it | Anyone who can follow boxes on a canvas | A developer |
+| When a step fails | Run history shows the step | You read logs and code |
+| Best for | Events that start a repeated job | Custom software with its own logic |
+
+The bottom row is the real split. If the job is "when this happens, do these steps," the workflow tool fits it. If the job is "build me a tool that does a thing," that is software, and Claude Code is the right place to build it.
+
+![Two doorways side by side: one opens onto a row of connected boxes with one vermilion box, the other onto a single black block with placeholder lines.](./images/n8n-vs-claude-3.png)
+
+## Is Claude Code safe for automations?
+
+It is safe when you keep it at build time, and you control what it can touch. Claude Code asks before it edits files, runs shell commands or makes network requests, and you can set rules about what it may do. Running a live workflow is a different matter, and I would keep Claude out of that loop.
+
+Two separate things can go wrong, and they have different fixes. The first is Claude Code doing something on your computer you didn't want. In its default mode it prompts before most edits, shell commands and network requests, according to <a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener" aria-label="Claude Code's permissions documentation, opens in a new tab">the Claude Code permissions docs</a>. Rules are checked in a fixed order of deny, then ask, then allow, and the docs say they are enforced by Claude Code itself, not by the model. There is also a mode that skips the prompts, and the docs say to use it only in isolated environments like containers or virtual machines. That is the preschool version of using Claude Code, and I would not use it on a machine that holds client data.
+
+The second is the automation itself doing something wrong once it is live. Here the answer is mostly design. Keep it simple, test with fake records before real customers see anything, and let a person approve anything that touches money or contracts. I wrote about that in <a href="/blog/ai-automation/small-business-automation">Small business automation</a>. If a workflow does use an AI step, <a href="https://blog.n8n.io/should-i-use-claude-code-or-n8n/" target="_blank" rel="noopener" aria-label="the n8n blog on choosing between Claude Code and n8n, opens in a new tab">the n8n blog</a> says the AI's decisions should be visible, logged and bounded, and I'd hold any automation to that.
+
+## When should you use n8n, Claude or both?
+
+Use both when a job starts from an event and runs repeatedly: Claude builds it, n8n runs it. Use Claude Code alone when you want custom software. Use n8n alone when the workflow is simple enough that you'd rather click it together yourself.
+
+For a longer look at when a model should choose its own next step, see <a href="/blog/agentic-workflows/agentic-workflows-explained">Agentic workflows explained</a>. For most small businesses the boring option wins: a fixed workflow with a clear trigger, built fast by a tool that is good at building.
+
+Building and upkeep are two different jobs, and <a href="/blog/ai-automation/ai-automation-pricing">AI automation pricing</a> covers how that adds up.
+
+## What does this look like in my own work?
+
+The clearest example is the booking flow I built, where Claude built the n8n workflow through the MCP server and n8n runs it on its own. I don't have results from it to quote, and I'm not going to make any up. What I can tell you is the method, which is what I would use for your project too.
+
+If you own a business, the useful question is not "n8n or Claude." It is "what event starts this job, and what should happen next?" Answer that, and the tool choice mostly makes itself. Building it with Claude costs more up front than clicking boxes together yourself, and it pays you back in hours you don't spend learning a tool with a thousand settings. If you want a workflow like that scoped and built, check out my <a href="/services">services</a> and reach out.
+
+If you're a designer or developer, try the handoff yourself on something small. Connect Claude to n8n, ask for one workflow, and import it. Look at what it built and change what you don't like. You can find more like this in my <a href="/blog/ai-automation">AI automation articles</a>.
