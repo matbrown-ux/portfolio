@@ -1,0 +1,150 @@
+---
+title: "n8n vs Zapier vs Make: which to pick for a small business"
+seoTitle: "n8n vs Zapier vs Make for small business"
+description: "Stuck on n8n vs Zapier? I'll show you how each one bills you, what the same job costs as your business grows, and how to choose without any jargon."
+date: "2026-12-11"
+keywords: ["n8n vs zapier", "zapier vs n8n", "n8n vs make", "make vs zapier", "n8n alternatives"]
+---
+
+My short answer on n8n vs Zapier vs Make is to pick Zapier for the easiest start, Make for a visual builder at a low monthly price, and n8n for the most control, as long as somebody can set it up. I build on n8n, and I haven't used the other two on a real project.
+
+## Which is best: n8n, Zapier or Make?
+
+None of them wins for everybody. Zapier is the friendliest and connects to the most apps, Make gives you a visual map of your automation for less money, and n8n is the most flexible and can run on your own server. The best one for you is the one somebody in your business can actually fix.
+
+There's so much information out there that it gets overwhelming, but all three do the same basic job. Something happens (a person fills out your contact form), and the tool does the chores that follow, like adding them to a spreadsheet and sending them an email. The thing that kicks it off is called a trigger, each chore is called an action, and the whole chain is a workflow. Zapier calls its workflows Zaps and Make calls them scenarios, because apparently everybody needed their own special word.
+
+You should know my bias: I know how Zapier and Make work, but I haven't needed either on a job, so what I tell you about those two comes from their own websites and help pages, plus one outside cost comparison.
+
+| | Zapier | Make | n8n |
+| --- | --- | --- | --- |
+| Best for | A few simple automations that anyone on staff can edit | Workflows with branches that you want to see on one screen | Long or custom workflows, with a technical person around |
+| What you pay for | Each successful action | Each module run, counted in credits | Each full run of a workflow |
+| Free option | 100 tasks a month, two-step Zaps only | 1,000 credits a month, two active scenarios | Self-hosted Community Edition |
+| Apps it advertises | More than 10,000 | More than 3,500 | More than 2,000 |
+| Do you need to code? | No | No | No, at least to start |
+
+The app counts come from the <a href="https://zapier.com/apps" target="_blank" rel="noopener" aria-label="Zapier's app directory, opens in a new tab">Zapier</a>, <a href="https://www.make.com/en/integrations" target="_blank" rel="noopener" aria-label="Make's integrations page, opens in a new tab">Make</a> and <a href="https://n8n.io/integrations/" target="_blank" rel="noopener" aria-label="n8n's integrations page, opens in a new tab">n8n</a> directories. Search each one for the apps you can't live without, because even ten thousand apps won't help if your booking software is missing.
+
+## How do n8n, Zapier and Make charge you?
+
+Zapier charges you for every action that succeeds, and it calls each one a task. Make charges in credits, and an ordinary step costs one, including the step that picks up your data. n8n charges once each time the whole workflow runs, which it calls an execution. That difference decides most of your bill as you grow.
+
+Say a new lead fills out your form and you want three things to happen: they get saved to a spreadsheet, they get an email, and you get a message. This is what that one lead uses up on each tool.
+
+<Terms>
+<Term name="Zapier task">
+
+Three tasks. <a href="https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier" target="_blank" rel="noopener" aria-label="Zapier's help page on task usage, opens in a new tab">Zapier's help page</a> says only successful actions count. The trigger is free, and so are filters, paths, delays and formatting steps.
+
+</Term>
+<Term name="Make credit">
+
+Four credits. For ordinary apps, <a href="https://help.make.com/credits" target="_blank" rel="noopener" aria-label="Make's help page on credits, opens in a new tab">one operation equals one credit</a>, and the trigger counts along with the three actions. Routers (the piece that splits a workflow into branches) are free, and steps that use artificial intelligence (AI) are priced differently.
+
+</Term>
+<Term name="n8n execution">
+
+One execution. <a href="https://n8n.io/pricing/" target="_blank" rel="noopener" aria-label="n8n's pricing page, opens in a new tab">n8n's pricing page</a> defines it as a single run of your entire workflow, no matter how many steps are in it.
+
+</Term>
+</Terms>
+
+![Three rows of four linked squares: the top row has one empty square and three filled in vermilion, the middle row has all four filled, and the bottom row is four empty squares inside one vermilion frame.](./images/n8n-vs-zapier-1.png)
+
+Picture three gyms. Zapier's gym bills you for each exercise, Make's also bills you for walking in the door, and n8n's takes one fee per visit and lets you go nuts. The longer your workout, the more you care which one you joined.
+
+### The checking trap on Make
+
+Some triggers sit and wait for another app to tell them something happened. Others have to keep asking, "Anything new? How about now? Now?" like a kid in the back seat, and that second kind is called polling. Zapier says its polling checks <a href="https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier" target="_blank" rel="noopener" aria-label="Zapier's note that polling never uses tasks, opens in a new tab">never use tasks</a>. Make's help page on <a href="https://help.make.com/operations" target="_blank" rel="noopener" aria-label="Make's help page on operations, opens in a new tab">operations</a> counts the trigger as one operation per check.
+
+By my math, a scenario that checks every 15 minutes makes about 2,880 checks in a 30-day month, which is nearly three times the free plan's 1,000 credits before a single lead shows up. That's criminal. If your app can ping Make the moment something happens (look for an "instant" trigger, or a webhook, which is the technical name for that ping), use that instead.
+
+## Which is cheapest at volume?
+
+For short workflows on a hosted plan (one where the company runs the software for you), Make is usually the cheapest of the three. n8n catches up and passes it as your workflows get longer or run more often, because extra steps cost nothing. Zapier gets far more expensive than both once you're past a few hundred runs a month.
+
+Here's that same lead workflow on annual billing, with numbers from <a href="https://zapier.com/pricing" target="_blank" rel="noopener" aria-label="Zapier's pricing page, opens in a new tab">Zapier's pricing page</a>, n8n's pricing page and <a href="https://automationatlas.io/guides/zapier-make-n8n-cost-by-workload/" target="_blank" rel="noopener" aria-label="Automation Atlas cost comparison, opens in a new tab">Automation Atlas</a>, an outside comparison dated November 2026. Zapier and Make are in US dollars and n8n lists euros.
+
+| Leads a month | Zapier Professional | Make | n8n Cloud |
+| --- | --- | --- | --- |
+| 200 | $19.99 (600 tasks) | Free (800 credits, with an instant trigger) | 20 euros |
+| 2,500 | $129 (7,500 tasks) | $9 (10,000 credits) | 20 euros |
+| 10,000 | $289 (30,000 tasks) | $29 (40,000 credits) | 50 euros |
+| 50,000 | $769 (150,000 tasks) | $182.16 (200,000 credits) | 121 euros |
+
+Make's <a href="https://www.make.com/en/pricing" target="_blank" rel="noopener" aria-label="Make's pricing page, opens in a new tab">own pricing page</a> showed $12 a month for its Core plan with 10,000 credits when I read it, and it advertises a saving for paying annually, so check the toggle before you budget.
+
+At 10,000 runs a month with eight actions each, Automation Atlas puts Zapier at $489, Make at $99 and n8n still at 50 euros, because a run is a run no matter how much you cram into it.
+
+So who's cheapest comes down to how often the thing happens and how many steps follow it. If your shop gets 40 form fills a month, you can stop staring at this table, because the difference is lunch money. If you're processing thousands of orders, you should care a whole lot.
+
+You'll also want to know what happens if you run out before the month is over. On Zapier you either turn on pay-per-task billing and pay a higher rate for the extras, or your Zaps pause until the next cycle. Make sells extra credits at <a href="https://help.make.com/extra-credits" target="_blank" rel="noopener" aria-label="Make's help page on extra credits, opens in a new tab">25 percent more</a> than the ones in your plan. A paused automation doesn't make any noise, so you might not notice until a customer asks why they never heard back.
+
+## Is n8n free?
+
+The software can be. n8n's Community Edition is free if you run it on your own server for your own business (that's called self-hosting), but you still pay for the server and somebody has to look after it. The hosted version, n8n Cloud, is paid after a free trial and starts at 20 euros a month on annual billing.
+
+The license is called the Sustainable Use License, and the <a href="https://docs.n8n.io/n8n-community-license/community-license/license-faq" target="_blank" rel="noopener" aria-label="n8n's license FAQ, opens in a new tab">license FAQ</a> says you can use it for free if workflows are only created or changed by you or people in your organization. You can also build automations for clients and charge for the setup, as long as the clients can't create or edit them. You can't host it and sell it to other people as their own workflow builder.
+
+The free version also <a href="https://docs.n8n.io/hosting/community-edition-features" target="_blank" rel="noopener" aria-label="n8n's list of Community Edition features, opens in a new tab">leaves some things out</a>, like single sign-on (one login for all your work apps), team projects and sharing workflows between users. If it's just you, you probably won't miss any of that, but a bigger team might.
+
+The word "free" is also doing some heavy lifting here. n8n's own guide to <a href="https://docs.n8n.io/choose-n8n/" target="_blank" rel="noopener" aria-label="n8n's guide to choosing how to use it, opens in a new tab">choosing a setup</a> says self-hosting requires technical expertise to install and configure, and it points people without that toward n8n Cloud. I'd listen to them. A free puppy is also free, and you're still the one up with it at 2am.
+
+## Do I need to code for n8n?
+
+Nope. n8n's <a href="https://docs.n8n.io/build-your-first-workflow" target="_blank" rel="noopener" aria-label="n8n's first workflow guide, opens in a new tab">first workflow guide</a> says you don't need any coding experience. You can add JavaScript or Python in a <a href="https://docs.n8n.io/code/code-node/" target="_blank" rel="noopener" aria-label="n8n's documentation for the Code node, opens in a new tab">Code node</a> if you want to. The hard part is understanding how information gets passed from one step to the next.
+
+Honestly, that part was rough for me. I chose n8n because you can customize almost anything, and when I started, that was exactly why it was so hard to learn. I got overwhelmed trying to work out what went where.
+
+What turned it around was handing the setup to Claude Code, the AI coding tool I use every day. It built everything and dialed it in, and once I was looking at something that worked, managing it made sense because I could see how the pieces fit together.
+
+On a booking flow I built, I hooked Claude up to n8n through the n8n MCP server. MCP stands for Model Context Protocol, and it's basically a plug that lets an AI use another tool. Claude built a workflow that catches the form submission, sends an automated email and then sends a follow-up. Claude doesn't run inside it, so once it was built, the thing just runs on its own.
+
+![A tangle of empty squares and knotted wires on the left, and on the right a vermilion file dropping into a frame above a neat row of four connected squares.](./images/n8n-vs-zapier-2.png)
+
+### How I'd build your first n8n workflow
+
+A blank n8n canvas is a rough place to spend your Saturday, so I'd skip building it by hand.
+
+1. Write down your goal in plain sentences: what starts it, what should happen next, and what should happen when something is missing.
+2. Give that to Claude Code and ask it to structure the whole workflow as a file you can import. n8n <a href="https://docs.n8n.io/workflows/export-import/" target="_blank" rel="noopener" aria-label="n8n's documentation on importing and exporting workflows, opens in a new tab">saves workflows as JSON files</a> (a plain text format for data, short for JavaScript Object Notation), and the workflow menu has an "Import from File" option.
+3. Import it, then connect your own accounts inside n8n.
+4. Run it with a fake lead that uses your own email address, and read what comes out of each step.
+5. Tweak what's wrong, and run it again.
+
+You'll adjust some things as you go, but for the most part it just works. The same n8n docs do have a warning for you: an exported workflow file includes the names and IDs of your saved logins (n8n calls them credentials), and some steps that call another website can carry login details in their headers. Look through a file before you send it to anybody.
+
+## Make vs Zapier: what's the difference if n8n is too much?
+
+Zapier is the simpler of the two and has far more apps. Make costs less at the same volume and draws your workflow as a visual map, which really helps once it starts splitting into branches. If you want to set up something small yourself this afternoon, I'd start with whichever one connects to your apps.
+
+Both say you don't need to write code, and Make still lets developers add JavaScript or Python where it helps.
+
+The free plans are good for a test drive, and you'll hit the ceiling fast. Zapier's gives you 100 tasks a month and only two-step Zaps, meaning one trigger and one action. Make's gives you 1,000 credits and two active scenarios, and the quickest they can run is every 15 minutes, while paid Make plans can run every minute.
+
+If you're hunting for n8n alternatives because running a server sounds like a nightmare, try these two, or pay for n8n Cloud and make the server somebody else's problem.
+
+## How should a small business choose?
+
+Pick based on who's going to look after it. If nobody on your team wants to touch settings, go with Zapier. If somebody enjoys figuring things out and money is tight, go with Make. If you have a developer, a freelancer or the patience to spend an evening with an AI coding tool, go with n8n.
+
+Before you pay for a whole year of anything, run through this quick check:
+
+1. Name the one chore you want gone, and count how often it happens in a month.
+2. Count the steps that follow the trigger.
+3. Confirm all your apps are in that tool's directory.
+4. Decide who gets the alert when it fails, because one day it will.
+5. Build that one workflow on a free plan or trial and watch it for two weeks.
+
+![A road splitting three ways, to a big vermilion push button, a small chart of branching boxes, and an open box of gears with a wrench leaning on it.](./images/n8n-vs-zapier-3.png)
+
+If you're already on one of these and it works, stay there. Moving means rebuilding all your workflows, and the new bill would have to be a lot cheaper to be worth losing a weekend over. If you don't know which chore to start with, I wrote about <a href="/blog/ai-automation/small-business-automation">what to automate first, and what to leave alone</a>.
+
+## What this looks like when I set it up for you
+
+I build automations on n8n with Claude Code, and every one is custom to the business. You and I talk it through and build out a scope (a plain list of what gets built and looked after), and that sets your price on the same call. Once you say yes, it's a monthly retainer that covers the build and the upkeep, and you can see the numbers in <a href="/blog/ai-automation/ai-automation-pricing">my breakdown of AI automation pricing</a>.
+
+If you own a business, think of this as an investment, and know that the tool is the cheap part of it. What pays you back is a follow-up that goes out every single time, including while you're asleep and during the week you're completely slammed. Do you want to keep sending those by hand, or build it once and keep it fed and watered? If you want yours dialed in, check out my <a href="/services">services</a> and reach out.
+
+If you're a designer or developer who opened n8n, saw that blank canvas and quietly closed the tab, I get it. Describe one small workflow to an AI, import what it gives you, and take it apart until you understand it. That's a legit way to learn, and it's a skill the businesses around you can use.
