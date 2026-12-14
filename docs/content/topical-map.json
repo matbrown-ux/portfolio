@@ -1407,8 +1407,8 @@
     {
       "order": 26,
       "planned_run": "2026-12-11",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/ux-developer-vs-front-end-developer",
       "topic": "ux-ui-design",
       "cluster": "Design engineering",
       "role": "spoke",
