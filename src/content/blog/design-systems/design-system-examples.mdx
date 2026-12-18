@@ -1,0 +1,175 @@
+---
+title: Design system examples a small team can copy
+seoTitle: Design system examples for small teams
+description: I tour four public design systems, say what each one teaches a small team and what to skip, then show you the tiny system this site runs on.
+date: "2026-12-18"
+keywords: ["design system examples", "design system documentation", "design system checklist", "open source design systems", "what is in a design system"]
+---
+
+Good design system examples include the GOV.UK Design System, the U.S. Web Design System, IBM's Carbon and GitHub's Primer. Each one holds the same core parts: design tokens, reusable components, patterns and written guidance. A small team should borrow the structure and the habit of documenting, and skip the size.
+
+## What are good design system examples?
+
+The best public examples are the ones you can open, read and learn from for free. Four stand out for a small team: GOV.UK, the U.S. Web Design System, Carbon and Primer. They come from very different organizations, which is exactly why comparing them teaches you what every system has in common.
+
+There's so much written about design systems that it gets overwhelming, and most "best of" lists are a pile of logos. So I read the real pages for these four, and here's what each one is good for.
+
+<Terms>
+<Term name="GOV.UK Design System">
+
+The front page describes it as styles, components and patterns for making government services consistent with GOV.UK. Its <a href="https://design-system.service.gov.uk/components/" target="_blank" rel="noopener" aria-label="GOV.UK Design System components page, opens in a new tab">components page</a> says each component comes with guidance on its use and coded examples, and that the code is public under an MIT license. Borrow the habit of pairing every component with a rule for when to use it.
+
+</Term>
+<Term name="U.S. Web Design System">
+
+USWDS was created in 2015 by a team at 18F and the U.S. Digital Service, and it's now maintained by the General Services Administration, according to its <a href="https://designsystem.digital.gov/about/" target="_blank" rel="noopener" aria-label="USWDS about page, opens in a new tab">about page</a>. Its stated goal is familiar, easy-to-use digital services. Borrow the idea that consistency is a service you give your users.
+
+</Term>
+<Term name="Carbon">
+
+IBM's <a href="https://carbondesignsystem.com/all-about-carbon/what-is-carbon/" target="_blank" rel="noopener" aria-label="About Carbon on the Carbon Design System site, opens in a new tab">Carbon</a> calls itself an open-source design system with working code, design tools, human interface guidelines and a community of contributors. It also says Carbon is not a single library but a foundation that multiple systems extend. Borrow that layering: a small shared core, with room on top.
+
+</Term>
+<Term name="Primer">
+
+GitHub's <a href="https://primer.style/" target="_blank" rel="noopener" aria-label="Primer, GitHub's design system, opens in a new tab">Primer</a> splits itself into product UI, a brand toolkit and shared foundations such as accessibility, icons and primitives. Its <a href="https://primer.style/product/primitives/" target="_blank" rel="noopener" aria-label="Primer Primitives documentation, opens in a new tab">primitives</a> are design tokens you install with npm and use as CSS variables. Borrow the split between foundations that everything shares and the parts that differ by audience.
+
+</Term>
+</Terms>
+
+A team that copies the finished result of any of these skips the part where the decisions were made, and that part is where the learning is.
+
+## What is in a design system?
+
+A design system holds design tokens, reusable components, patterns and documentation. Tokens are named values such as colors and spacing. Components are the reusable interface pieces. Patterns show how pieces combine to finish a task. Documentation explains when and why to use each one.
+
+Figma's guide to <a href="https://www.figma.com/resource-library/design-system-examples/" target="_blank" rel="noopener" aria-label="12 design system examples on Figma, opens in a new tab">design system examples</a> lists the same four ingredients: UI kits, design tokens, patterns and documentation. Built In's <a href="https://builtin.com/design-ux/design-system" target="_blank" rel="noopener" aria-label="18 Best Design System Examples on Built In, opens in a new tab">list of 18 examples</a> adds design principles, accessibility guidelines, content guidelines, brand style guidelines and icon libraries to the typical contents. Both lists agree on the core, and they disagree a little on where to draw the edges.
+
+Read as a small team, I'd shrink those lists like this:
+
+| Part | What it is | Small team version |
+| --- | --- | --- |
+| Design tokens | Named colors, sizes, fonts and durations | A handful, in one file |
+| Components | Reusable interface pieces | Only the ones you repeat |
+| Patterns | How pieces combine, such as a sign-up flow | Skip until a flow repeats |
+| Documentation | When and why to use each part | One short file in the repository |
+| Principles | The beliefs behind the choices | Three or four sentences |
+| Accessibility rules | Contrast, focus, keyboard support | A few rules you check |
+| Content guidelines | Voice, tone, error messages | A paragraph about voice |
+| Icon library | A shared set of icons | Use an existing one |
+
+If you want to see how the first two rows work in practice, my articles on <a href="/blog/design-systems/design-tokens-explained">design tokens</a> and <a href="/blog/design-systems/how-to-create-a-design-system">creating a design system for a small team</a> go step by step.
+
+![A huge wall of outlined interface blocks next to a small neat stack of the same blocks, with the small stack filled in vermilion.](./images/design-system-examples-1.png)
+
+## Which design systems are open source?
+
+Several large public systems publish their code for anyone to use. The GOV.UK Design System says its code is public under an MIT license, and Carbon describes itself as open source, so you can read how they build every component. Check each project's own license page before you copy anything into a product.
+
+"Free to look at" and "free to reuse" are different things, and licenses differ. A system's documentation site often has its own terms, separate from the code. I'm a designer and developer, not a lawyer, so when a license matters for a client project, read it yourself and ask someone qualified.
+
+Open source is also the best classroom you'll get. You can open the repository, see how a button handles focus and disabled states, and learn from decisions that a whole team argued over.
+
+## What should a small team borrow, and what should it skip?
+
+Borrow the structure, the habit of writing guidance next to every component, and the way big systems separate tokens from components. Skip the scale: the dozens of components, the multiple themes, the contribution process and the separate documentation site. Those exist to serve hundreds of people, and you have a few.
+
+Think of it like a surf trip. A pro's quiver has eight boards for eight kinds of waves. You can learn a lot by looking at it, and you still only need the one board that works at the break in front of you.
+
+### Borrow these
+
+1. Two layers of names. Primer's own files separate base values from functional ones, so the raw number sits in one place and the meaning sits in another.
+2. Guidance beside every component. GOV.UK pairs each component with a rule for when to use it.
+3. Accessibility from the start. Carbon lists being accessible to all as one of its principles.
+4. A public record of decisions. GOV.UK invites discussion and research on GitHub for each style, component and pattern.
+
+### Skip these, for now
+
+1. A full component library. Build the pieces your pages repeat, as many as you repeat and no more.
+2. Many themes. Primer ships light, dark and high-contrast color files, and it needs a team to keep them right. One theme is plenty until a user asks for another.
+3. A dedicated documentation site. A file in the repository does the job.
+4. A governance process. With three people, a pull request and a chat are your process.
+
+## What does a tiny design system look like in practice?
+
+A tiny design system is a few tokens, a few utilities, a motion file, a documentation file and a build check. This site runs on exactly that. It's small enough to read in one sitting, and it's real, so you can copy the shape and replace the values.
+
+I built matbrown.io with Astro, React islands and Tailwind CSS. These are the actual parts.
+
+<Terms>
+<Term name="Color tokens">
+
+Five colors live in one block of `src/styles/global.css`: ivory, ink, vermilion, stone and a translucent line color. The page is ivory, the text is ink and vermilion is the only accent.
+
+</Term>
+<Term name="Type utilities">
+
+Three typefaces cover everything: Anton for display, Archivo for body text and JetBrains Mono for labels. Two utilities, `type-display` and `type-label`, apply them.
+
+</Term>
+<Term name="Motion tokens">
+
+`src/lib/motionTokens.ts` is the only place durations and eases are defined: 0.2, 0.5 and 0.9 seconds, and three named eases. Components import them instead of typing numbers.
+
+</Term>
+<Term name="DESIGN.md">
+
+One file in the repository root records the colors, the type, the page devices, the motion rules and the pattern for each page type. It also writes down decisions that are closed, such as the fact that there is no dark theme.
+
+</Term>
+<Term name="Build checks">
+
+A script runs after the production build and fails it when a page breaks a rule, such as a missing title or a banned character in the text.
+
+</Term>
+</Terms>
+
+Here's the color block, straight from the stylesheet:
+
+```css
+@theme {
+  --color-ivory: #f4f0e6;
+  --color-ink: #0c0c0c;
+  --color-vermilion: #f86343;
+  --color-stone: #e4dfd3;
+  --color-line-dark: rgb(244 240 230 / 0.16);
+}
+```
+
+And here's the motion file's core, which is short on purpose:
+
+```ts
+export const DURATION = { fast: 0.2, base: 0.5, slow: 0.9 } as const
+export const EASE = { out: 'power3.out', inOut: 'power2.inOut', wipe: 'expo.out' } as const
+```
+
+Compare that with Primer, which has theme files for light, dark, colorblind and high-contrast modes. It's the same idea at a different size. Mine is five colors and three durations, which is all one person building one site needs.
+
+## What does a design system documentation file need?
+
+A documentation file needs the reason behind each rule, the allowed combinations and the decisions you've closed. It should sit next to the code and change in the same commit. Keep it short enough that a new teammate, or an AI coding tool, reads all of it before touching anything.
+
+My own DESIGN.md has a line that says small vermilion text appears only on ink, and text on a vermilion fill is ink. That's a rule about pairings, and it stops me from making the same choice by hand twice. It also says there's no dark theme, only dark sections. That's a closed decision, and writing it down keeps me from reopening it.
+
+![Three stacked layers feeding into one outlined checklist card with a vermilion mark on one line.](./images/design-system-examples-2.png)
+
+The AI side matters to me too. I work with Claude Code every day, and the repository's written rules are the first thing it reads. When the rules exist on the page, it follows them. When they live only in my head, I get the preschool version of AI work, where it guesses and I clean up.
+
+## What is a simple design system checklist?
+
+Use a checklist of six items before you call a first version done: tokens named by role, components limited to what repeats, states documented, accessibility pairs checked, rules written beside the code, and one automated check that fails when a rule breaks. If you can tick all six, you have a working system.
+
+1. Tokens are named by what they do. "Accent" survives a rebrand, and "orange-500" doesn't.
+2. You built only what repeats. A pattern earns a component the third time it appears.
+3. States are written down: default, hover, focus, disabled and error for each interactive piece.
+4. Contrast is checked. The W3C says normal text needs a contrast ratio of at least 4.5:1 under <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener" aria-label="Understanding Success Criterion 1.4.3 Contrast Minimum, opens in a new tab">success criterion 1.4.3</a>, and large text needs 3:1.
+5. The rules sit beside the code, in one file reviewed in the same pull request as the change.
+6. Something enforces a rule. Even one check that fails the build beats a rule that depends on memory.
+
+Which one are you missing? Number six is the easy one to skip, because enforcing things feels like extra work until the day it catches a mistake for you.
+
+## Where this fits in my work
+
+The closest thing to a design system in my client work is <a href="/work/portfolio-optimization">Portfolio Optimization</a>, a Vamp Network service for UGC creators. I design a logo and a color palette for each creator, write the copy in their voice and build each site on Astro with React islands and Tailwind CSS. I built the first sites one at a time, and then I had Claude Code help me make a scaffolding template, because the tech stack, the testing kit and the flow of the home page stayed the same. What changes for each creator is the colors, the logo, the fonts and the words.
+
+That's what the big public systems teach, shrunk down: you decide the stable parts once, you write them down, and you leave room for the parts that should change. If you're a business owner, that keeps your next page from looking like it came from a different, slightly unhinged company. It costs more up front than a template, and it pays you back every time you add something. If you want one dialed in for your site or product, check out my <a href="/services">services</a> and reach out. If you're a designer or developer, start with the <a href="/blog/design-systems">design systems topic</a> and build the smallest version that removes the decisions you keep repeating.
