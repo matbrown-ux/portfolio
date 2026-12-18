@@ -1499,8 +1499,8 @@
     {
       "order": 28,
       "planned_run": "2026-12-16",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/design-system-examples",
       "topic": "design-systems",
       "cluster": "Foundations",
       "role": "spoke",
