@@ -1,0 +1,308 @@
+---
+title: "Supabase RLS for small teams: policies that fit a 5-person app"
+seoTitle: "Supabase RLS policies for small teams"
+description: "Example roles, grants and policies for a creator platform with admins, staff and creators, plus the checks I'd run before the first real user signs in."
+date: "2026-12-23"
+keywords: ["supabase rls", "supabase row level security", "supabase anon key", "supabase rls policies", "rls multi tenant"]
+---
+
+Yes, the Supabase publishable key (the newer name for the anon key) is meant to sit in your front-end code, but only when Row Level Security (RLS) is on for every table and each table has policies that say who can do what. The key is a name tag. The policies are the locks.
+
+## Is the Supabase anon key safe to expose?
+
+The anon key is safe to expose as long as RLS is on and your policies are tight. Supabase's own docs say the publishable key is "safe to expose online" in a web page, a mobile app or your source code. The secret key (formerly `service_role`) is never safe to expose, because it bypasses RLS.
+
+There is a lot of confusing advice on this, and it gets overwhelming, so here is the plain version. Supabase gives your database an automatic API. Every request to it carries a key, and the key only decides which Postgres role the request runs as. Per the <a href="https://supabase.com/docs/guides/api/api-keys" target="_blank" rel="noopener" aria-label="Supabase's API keys guide, opens in a new tab">API keys guide</a>, the publishable key with nobody signed in becomes `anon`, the same key plus a signed-in user becomes `authenticated`, and the secret key becomes `service_role`, which has `BYPASSRLS`.
+
+So the key itself holds no power. Whatever those roles are allowed to do is the power, and RLS and grants are where you set that. The same guide says publishable keys do not protect against reverse engineering, CSRF, XSS, phishing or man-in-the-middle attacks, and tells you to enable RLS on all tables and review the policies for `anon` and `authenticated`.
+
+One housekeeping note: the guide says Supabase is deprecating the legacy `anon` and `service_role` keys in early 2027. Everything here applies to both names, because the roles underneath are the same.
+
+### The one key that must stay home
+
+If you can find your secret key by opening your site's source, so can everyone else, and RLS will not save you. Keep it on a server, in an environment variable, and never in your React bundle. The RLS guide adds a detail worth knowing: a secret key only bypasses RLS when the request carries no user access token. If a user's token rides along, that user's policies apply even when the client was built with a secret key.
+
+## What happens if I enable RLS with no policies?
+
+Nothing comes back. With RLS on and no policies, a request through the API reads no rows and writes no rows. Postgres calls this default deny. It is the safe place to start, and it is the reason a table that looks empty to your app is often a missing policy and not missing data.
+
+The Postgres documentation says that if no policy exists for the table, a default-deny policy is used, so no rows are visible and none can be modified. Supabase's <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener" aria-label="Supabase's Row Level Security guide, opens in a new tab">RLS guide</a> says the same from the API side: no data is accessible through the API with a publishable key until you create policies.
+
+This trips up a lot of people. A blank list screen looks like a bug in your React code, so you spend an hour in the component, and the answer was sitting in the database the whole time. When a query returns zero rows and no error, check the policies before you touch the front end.
+
+### A policy that rejects on purpose
+
+Supabase's database advisors flag a table with RLS on and no policies as an informational notice (lint 0008), and the docs suggest making the rejection explicit:
+
+```sql
+create policy "No access through the API"
+on public.payouts for all
+to anon, authenticated
+using ( false );
+```
+
+That reads better in six months than an empty policy list, because the next developer can see that the lock was on purpose.
+
+### Enabling RLS is the first step and not the last one
+
+RLS decides which rows a role can touch, and grants decide whether the role can touch the table at all. The RLS guide says that on existing projects, new tables in the `public` schema start with every privilege granted to `anon`, `authenticated` and `service_role`, and that "adding policies doesn't take those grants back." So the pattern I follow for every table is enable RLS, revoke everything, then grant back only what the app needs:
+
+```sql
+alter table public.creators enable row level security;
+
+revoke all on public.creators from anon, authenticated;
+grant select, insert, update on public.creators to authenticated;
+```
+
+Notice that `anon` gets nothing here. A creator platform has no business showing its creator list to someone who has not signed in.
+
+## How do I write an RLS policy for roles like admin, staff and creator?
+
+Store each person's role in a `profiles` table, write a small helper function that looks the role up, then write one policy per role per operation. Name the Postgres role in every policy with `to authenticated`, and keep the policies short enough to read out loud.
+
+The example below is a made-up creator platform with three roles: admins run everything, staff manage creators, and a creator sees only their own record. These are general example policies, not copied from any client project, and you can check every statement against the docs I link.
+
+### The tables
+
+```sql
+create table public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  display_name text,
+  role text not null default 'creator'
+    check (role in ('admin', 'staff', 'creator'))
+);
+
+create table public.creators (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles (id),
+  assigned_to uuid references public.profiles (id),
+  name text not null,
+  status text not null default 'new'
+);
+
+create index on public.creators (user_id);
+create index on public.creators (assigned_to);
+
+alter table public.profiles enable row level security;
+alter table public.creators enable row level security;
+```
+
+The RLS guide says to add an index on every column your policies filter on, which is why both columns get one. Without them, Postgres reads the whole table for every request.
+
+### Where the role lives
+
+You have three places to keep a role: the user's metadata, a claim in the token, or a table. The docs are clear about the first one. The `raw_user_meta_data` field can be updated by the signed-in user through `supabase.auth.updateUser()`, so the guide says it is not a good place to store authorization data. Supabase's own advisor, lint 0015, shows an `is_admin` flag set that way as an example of an error.
+
+The `raw_app_meta_data` field cannot be changed by the user, so it is safe. Supabase also documents a <a href="https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac" target="_blank" rel="noopener" aria-label="Supabase's guide to custom claims and role-based access control, opens in a new tab">custom claims and role-based access guide</a> that puts a role in the token with an auth hook. The catch, which the RLS guide spells out, is that a token is not refreshed until the user's session refreshes. If you demote someone, their old token keeps saying "admin" for a while.
+
+For a team of five, I'd use the table. A demotion takes effect on the next request, and the whole system is one column you can look at. The price is one lookup per request, which is why the helper below is marked `stable` and why you wrap it in a `select`.
+
+### The helper function
+
+A policy on `creators` needs to read `profiles`. If a policy on `profiles` also reads `profiles`, Postgres stops with `42P17`, "infinite recursion detected in policy." The docs fix this with a `security definer` function, which runs with its owner's rights and skips the recursion. They add two rules: set an empty `search_path`, and never put the function in a schema listed under exposed schemas.
+
+```sql
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
+create function private.app_role()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select role from public.profiles where id = (select auth.uid());
+$$;
+
+revoke execute on function private.app_role() from public, anon;
+grant execute on function private.app_role() to authenticated;
+```
+
+Every name inside the function carries its schema (`public.profiles`) because the search path is empty. That feels fussy, and it also stops a look-alike table from being picked up instead.
+
+### The policies
+
+```sql
+-- Profiles: read your own, admins read everyone, only admins change roles
+create policy "Read own profile"
+on public.profiles for select
+to authenticated
+using ( id = (select auth.uid()) );
+
+create policy "Admins read all profiles"
+on public.profiles for select
+to authenticated
+using ( (select private.app_role()) = 'admin' );
+
+create policy "Admins update profiles"
+on public.profiles for update
+to authenticated
+using ( (select private.app_role()) = 'admin' )
+with check ( (select private.app_role()) = 'admin' );
+
+-- Creators: creators see themselves, staff and admins see everyone
+create policy "Creators read their own record"
+on public.creators for select
+to authenticated
+using ( user_id = (select auth.uid()) );
+
+create policy "Staff and admins read all creators"
+on public.creators for select
+to authenticated
+using ( (select private.app_role()) in ('admin', 'staff') );
+
+create policy "Admins add creators"
+on public.creators for insert
+to authenticated
+with check ( (select private.app_role()) = 'admin' );
+
+create policy "Staff and admins edit creators"
+on public.creators for update
+to authenticated
+using ( (select private.app_role()) in ('admin', 'staff') )
+with check ( (select private.app_role()) in ('admin', 'staff') );
+```
+
+The `profiles` grants go with them: `grant select on public.profiles to authenticated` and `grant update on public.profiles to authenticated`, after the same revoke as before. A few of those choices trip people up:
+
+- One policy per operation. The docs say Postgres does not accept several operations in one `for` clause and that a `for all` policy hides which operation you meant.
+- `using` and `with check` do different jobs. `using` filters the rows that already exist, and `with check` judges the row that would exist after the change. If you leave out `with check` on an update, `using` decides both.
+- An update needs a select policy. The docs say a matching `select` policy is required for an `update`, so the staff update above works because staff can already read creators.
+- Nobody updates their own profile. I gave updates on `profiles` to admins only. If a creator could edit their own row, they could change the `role` column to `admin` and be done. If you want people to edit a display name, grant column-level update on that one column and keep `role` out of it.
+- Two select policies on one table are fine. Postgres combines permissive policies with OR, so a creator passes the first one and staff pass the second.
+
+![Three stacked tiers of outlined boxes, each tier wider than the one below, with a single box in the top tier filled vermilion.](./images/supabase-rls-small-teams-1.png)
+
+### What changes with teams, brands or tenants
+
+These three roles share one flat set of staff. If your platform grows into separate teams or brands that must never see each other's data, you want a membership table (a table listing which person belongs to which team) and a helper that checks it. Makerkit's <a href="https://makerkit.dev/blog/tutorials/supabase-rls-best-practices" target="_blank" rel="noopener" aria-label="Makerkit's guide to Supabase RLS best practices, opens in a new tab">RLS best practices guide</a> covers accounts and memberships in depth, and the shape is the same as the helper above with one more column in the lookup.
+
+## Why can a table still be exposed even with RLS?
+
+RLS only protects what it covers. A table is still exposed when RLS was never switched on, when a policy says `using ( true )`, when a view skips the policy, when a policy trusts data the user can edit, or when a grant sits underneath. Each one comes from a trap the docs name.
+
+<Terms>
+<Term name="RLS never switched on">
+
+The RLS guide says it plainly: a table in an exposed schema without RLS is readable and writable by any role with a grant on it. Supabase's advisor ranks this one as an error (lint 0013), with the note that anyone with your project URL can read, edit and delete. A table made with raw SQL in a migration is the usual culprit, because nobody clicked the toggle.
+
+</Term>
+<Term name="A policy that says yes to everyone">
+
+A policy with `using ( true )` turns RLS on in name only. There are good uses for it, such as a public price list, and the docs show one with `to authenticated, anon`. On a table of creators or payouts, it looks great in the code review and then absolutely atrocious once someone opens the network tab.
+
+</Term>
+<Term name="A policy with no role named">
+
+The docs say to always name the role with the `to` clause. A policy without one applies to `public`, and that includes `anon`.
+
+</Term>
+<Term name="A view over a protected table">
+
+The guide says views bypass RLS by default because they are usually created by the `postgres` user. On Postgres 15 and later, create the view with `security_invoker = true` so it follows the policies of the tables underneath. That includes the "totals" view you built for the owner's chart.
+
+</Term>
+<Term name="Roles read from user metadata">
+
+If a policy trusts `user_metadata`, a user can edit it from the browser and promote themselves. Use `app_metadata` or a table.
+
+</Term>
+<Term name="Anonymous sign-ins">
+
+Supabase can create anonymous users, and the advisor notes that they share the `authenticated` role. A policy written `to authenticated` therefore lets them in. If you turn on anonymous sign-ins, add a restrictive check on the `is_anonymous` claim. Do not confuse these with the `anon` Postgres role, which is just a request with nobody signed in.
+
+</Term>
+<Term name="A security definer function in an exposed schema">
+
+These functions run with their owner's rights, so one sitting in `public` can become a door around your policies. Keep them in a private schema, the way the helper above does.
+
+</Term>
+</Terms>
+
+### A grant is checked before a policy
+
+Postgres checks grants first and policies second, and the two fail differently. A missing grant gives you a permission error, code `42501`, before any policy runs. A `using` filter that matches nothing gives you an empty result and no error at all. A `with check` that fails on an insert raises `42501`, too. That difference is worth memorizing, because "it returned nothing" and "it threw an error" send you to different places.
+
+## How do I test my RLS policies?
+
+Test them as each role, from outside the dashboard. Sign in as a real test user for each role and try to read and write what that role should not, or write database tests that switch to the `authenticated` role with a chosen user ID and run them with `supabase test db`.
+
+The first thing to know is that the SQL editor in the Supabase dashboard is a poor place to check a policy. The roles guide says dashboard queries run as the `postgres` role, and the same page says `postgres` bypasses RLS. A query that returns every row in the editor tells you nothing about what a creator will see.
+
+### Test it by hand first
+
+This is the version you can do in ten minutes, and I'd do it before anything fancier:
+
+1. Create one test user for each role, and set each one's `role` in `profiles`.
+2. Sign in as each user in your app and open every screen.
+3. For each role, call the API for a table it should not read and confirm you get an empty list.
+4. Try an insert as a role that should not insert. It should fail with a permission error.
+5. As a creator, try to update your own `role` and confirm it fails.
+6. Search the built JavaScript for your secret key. You should find nothing.
+
+Step 5 is the one people skip, and it is the step that catches the most expensive mistake on this list.
+
+### Then write database tests
+
+Supabase's <a href="https://supabase.com/docs/guides/database/testing" target="_blank" rel="noopener" aria-label="Supabase's database testing guide, opens in a new tab">testing guide</a> uses pgTAP, a testing framework that runs inside Postgres. Tests are `.sql` files under `supabase/tests/database/`, each wrapped in a transaction that rolls back, and you run them all with `supabase test db`. The RLS guide shows how to act as a user: switch role with `set local role` and set the user ID with `set local request.jwt.claim.sub`. This example assumes your seed file created a creator and a staff member with the fixed IDs shown:
+
+```sql
+begin;
+select plan(4);
+
+-- Pretend to be the creator
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+
+select is(
+  (select count(*) from public.creators)::int,
+  1,
+  'a creator sees exactly one record'
+);
+
+select throws_ok(
+  $$ insert into public.creators (name) values ('Sneaky') $$,
+  '42501'
+);
+
+-- Pretend to be a staff member
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+
+select ok(
+  (select count(*) from public.creators) > 1,
+  'staff see every creator'
+);
+
+select is_empty(
+  $$ update public.profiles set role = 'admin'
+     where id = '22222222-2222-2222-2222-222222222222'
+     returning id $$,
+  'staff cannot promote themselves'
+);
+
+select * from finish();
+rollback;
+```
+
+I have not run this exact file against a live project, so treat it as a starting shape and adjust the IDs to your seed data. The two assertions use different tools on purpose. The creator's insert fails the `with check` on the insert policy, so it raises `42501` and `throws_ok` catches it. The staff update holds the grant but fails the `using` filter on `profiles`, so it matches zero rows and raises nothing, which is why that test returns the rows and expects none. Match the assertion to the kind of denial you expect.
+
+The guide has one more rule I like: when a write should succeed, prove it by returning the row and checking the value, because a test that only checks that nothing threw can pass while zero rows changed.
+
+![A row of outlined boxes heading toward a tall black gate, with two vermilion boxes stopped against it and the rest lined up on both sides.](./images/supabase-rls-small-teams-2.png)
+
+### Let the advisors nag you
+
+Supabase's database advisors run lints against your project, including tables with RLS off, policies that rely on `user_metadata`, views that bypass RLS and policies that call `auth.uid()` without a `select` around it. That last lint matters for speed, since the docs show the wrapped version turning a few seconds of overhead into a few microseconds in its example. Run the advisors before every release.
+
+## What I'd do on a real platform
+
+The order matters more than the syntax. Decide who the roles are before you write a table, and say out loud who should see the money. Turn on RLS the moment a table exists, grant the minimum, and write the policies in the same migration as the table, so no version of the database ever exists without them. Then test each role from the outside.
+
+The closest thing I have to this in client work is the backend dashboard for Vamp Network, a platform that connects creators, managers and brands. I built it on React, Vite and Supabase, and it manages all three groups in one place. The case study describes the dashboard and the intake flow, and I'm keeping to what it says: I'm not publishing the real policies, and the example above is invented. You can read the project in the <a href="/work/vamp-network">Vamp Network case study</a>.
+
+On my own client builds, every account the project needs, the Supabase database included, is created in the client's name, so they own the whole stack. That means the RLS policies are the client's too, which is one more reason to keep them short enough that a new developer can read them in an afternoon.
+
+I build with Claude Code every day, and it writes policies quickly, which is exactly the danger. The preschool version of this is typing "add RLS to my tables" and shipping whatever comes back. Read every policy it writes, check that each one names its role, and run the tests above as each user. AI is the best business partner you can have when you train it and check its work, and a policy it wrote is still a policy you own.
+
+If you're a business owner reading this and thinking "I just need my team to see the right screens," that is the whole job. Good access control costs more than a template dashboard, and it pays you back the first time somebody tries to open the page they should not. If you're a developer, the cheapest hour you will spend on a project is the one on policies before the first screen. My earlier piece on <a href="/blog/saas-development/react-admin-dashboard-supabase">building a React admin dashboard on Supabase</a> shows where this fits in the whole build. When you want a dashboard dialed in for your team, my <a href="/services">services page</a> shows how I work and how to reach out, and the <a href="/blog/saas-development">SaaS development</a> topic has more like this.
