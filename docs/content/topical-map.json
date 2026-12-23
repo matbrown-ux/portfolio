@@ -1587,8 +1587,8 @@
     {
       "order": 30,
       "planned_run": "2026-12-21",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/supabase-rls-small-teams",
       "topic": "saas-development",
       "cluster": "Supabase, auth and security",
       "role": "pillar",
