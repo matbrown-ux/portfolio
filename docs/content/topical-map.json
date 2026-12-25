@@ -1636,8 +1636,8 @@
     {
       "order": 31,
       "planned_run": "2026-12-23",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/mcp-vs-api",
       "topic": "ai-automation",
       "cluster": "MCP",
       "role": "spoke",

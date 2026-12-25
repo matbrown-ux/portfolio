@@ -1,0 +1,117 @@
+---
+title: "MCP vs API: which one your AI project needs"
+description: "If you run a business or build for one and keep hearing that AI needs an MCP server, this is how to tell when you do and when a plain API call is enough."
+date: "2026-12-25"
+keywords: ["mcp vs api", "model context protocol vs api", "what is mcp", "mcp server examples"]
+---
+
+An API is a set of fixed requests that your code sends to a service, and you decide the calls ahead of time. MCP, the Model Context Protocol, is a standard way for an AI model to discover what a service offers and pick a call itself. MCP usually sits on top of an API, so it adds a layer and replaces nothing.
+
+## What is the difference between MCP and an API?
+
+The difference is who is doing the calling. With an API, a developer reads the documentation, writes the exact request and wires it into code. With MCP, an AI model asks a server what it can do, reads the answer and chooses what to call based on the task in front of it.
+
+There is so much vocabulary around this that it gets overwhelming, so here is the plain version first. Think of an API as a vending machine. You know the code for the snack you want, you press it, and the snack drops, and the machine never wonders whether you really wanted the chips. MCP is closer to a shop assistant who hands the model a menu and lets it order what the situation needs.
+
+The official <a href="https://modelcontextprotocol.io/docs/getting-started/intro" target="_blank" rel="noopener" aria-label="the MCP introduction, opens in a new tab">MCP introduction</a> calls it an open-source standard for connecting AI applications to external systems, and compares it to a USB-C port for AI applications. The <a href="https://modelcontextprotocol.io/docs/learn/architecture" target="_blank" rel="noopener" aria-label="the MCP architecture overview, opens in a new tab">architecture overview</a> adds the moving parts: the AI application is the host, it opens one client connection per MCP server, and every message is JSON-RPC 2.0 (a small, plain format for asking another program to run a named function).
+
+Zapier's <a href="https://zapier.com/blog/mcp-vs-api/" target="_blank" rel="noopener" aria-label="Zapier's MCP vs API article, opens in a new tab">comparison</a> puts the relationship in one sentence: most MCP servers use APIs underneath. That is the thing to hold onto for the rest of this article.
+
+![A tall box with a grid of identical buttons and one orange button on the left, and on the right a boxy robot behind a counter taking a card of placeholder lines.](./images/mcp-vs-api-1.png)
+
+Here is the same idea side by side:
+
+| | API | MCP |
+|---|---|---|
+| Who calls it | Code a developer wrote | An AI model, through an AI application |
+| How the caller learns what exists | A developer reads the docs | The model asks the server for a list |
+| Who picks the call | You, ahead of time | The model, while it works |
+| Best fit | Predictable steps that run the same way every time | Tasks where the right action depends on the request |
+
+The last row matches how <a href="https://circleci.com/blog/mcp-vs-api/" target="_blank" rel="noopener" aria-label="CircleCI's MCP vs API article, opens in a new tab">CircleCI's comparison</a> frames it: APIs for deterministic software integrations, MCP for agent workflows where the right action depends on the task. Its FAQ answers "Will MCP replace APIs?" with a plain no.
+
+## How does an MCP server actually work?
+
+An MCP server publishes a list of tools, and each tool has a name, a description and a JSON Schema that says which inputs it takes. The model reads that list, decides a tool fits, and sends a call with the arguments filled in. The server runs it and sends back the result.
+
+According to the MCP <a href="https://modelcontextprotocol.io/docs/concepts/tools" target="_blank" rel="noopener" aria-label="the MCP tools documentation, opens in a new tab">tools documentation</a>, a client discovers tools with a `tools/list` request and runs one with `tools/call`, passing the tool's name and its arguments. The docs describe tools as model-controlled, which means the model can discover and use them on its own.
+
+Here is roughly what a call looks like on the wire. This is an illustration of the shape, with a made-up tool name:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "get_booking",
+    "arguments": { "booking_id": "abc123" }
+  }
+}
+```
+
+The server behind `get_booking` is almost certainly doing something very ordinary, like sending a request to a database or a regular API. The model never sees that part. It sees a tool with a clear name and a description, which is also why the descriptions matter so much: they are all the model has to go on.
+
+The same page says there should always be a human in the loop who can deny a tool call, and that servers must validate inputs and apply access controls. I will come back to that, because it is the part people skip.
+
+## Is MCP replacing REST APIs?
+
+No. MCP does not replace the API underneath it, and every source I read agrees on that. A REST API is still how most software talks to most services. MCP is a layer that makes those APIs readable to an AI model, so the model does not need a developer to hard-code each call.
+
+The freeCodeCamp piece <a href="https://www.freecodecamp.org/news/mcp-vs-apis-whats-the-real-difference/" target="_blank" rel="noopener" aria-label="freeCodeCamp's MCP vs APIs article, opens in a new tab">on MCP and APIs</a> says MCP is meant for large language models, not for developers directly, and describes it as a controlled layer between the model and your systems. That framing helps, because it explains why nobody is porting their payment code to MCP. A payment request has one correct shape, so there is nothing for a model to decide.
+
+Can a model call an API without MCP at all? Yes. You write a small function that sends the request and describe it to the model. MCP makes that description a shared standard, so any compatible AI application can use any compatible server.
+
+## When is a plain API call better?
+
+A plain API call is better whenever you already know exactly which request has to happen and nothing needs a model's judgment. Sending a confirmation email, saving a form entry, charging a card and pulling today's sales are all fixed steps, and a fixed step should be plain code.
+
+Here is where I land, and it is not where the hype lands: most of what I build is plain API calls. Two real examples from my own work:
+
+- The Booking Flow, my own software for contractors and service businesses, runs on a Supabase database, serverless functions, Stripe for billing and Resend for email. Every one of those is a direct API call that my code makes, because the steps never change.
+- Home Base, the private app I am building for 'Aiwi Waffles, connects to the Square account the shop already uses. Reading sales is one known request, so it is an ordinary integration.
+
+Nobody wants a model deciding at runtime whether to charge a card, and a customer who gets billed because the AI had a feeling is going to have some words for you. You want the same result on the ten-thousandth run as on the first, so a predictable step becomes code that is cheap, fast and boring. Boring is the good kind here.
+
+![A straight belt carrying boxes through three identical stations above, and below it a single path that hits an orange diamond and splits into three routes.](./images/mcp-vs-api-2.png)
+
+## When does a model need an MCP server?
+
+A model needs an MCP server when you want it to choose actions itself, across tools it has never been hard-wired to, and you do not want to write the connection for every pair. The best case is a person working with an AI assistant on a task that changes each time.
+
+Here is the one place I have used it myself. I connected Claude to n8n (a workflow automation tool) through the n8n MCP server, and Claude built the workflow for a booking flow I made. The workflow catches the data from a form submission, sends an automated email, then sends a follow-up email. Building it was a job where the next step depends on the goal, so a model with access to n8n's tools was a good fit.
+
+Once it was built, the model left the picture. The workflow runs on its own, and Claude does not run inside it. That split is the pattern I trust: use the model with MCP while you build or while a person is directing the work, then let plain automation do the repeated job. If you want more on that boundary, I wrote about it in <a href="/blog/agentic-workflows/agentic-workflows-explained">Agentic workflows explained</a>.
+
+An MCP server earns its place when you use an AI assistant daily, the task changes every time, and the tool already has a server you can connect.
+
+## Do I need an MCP server for my business tools?
+
+Probably not yet, and you almost certainly do not need to build one. Most business owners only need an MCP server if they use an AI assistant that works inside their tools. Check whether the tool already has an official server before anyone writes code, and treat the rest as optional.
+
+A custom server is a real piece of software with its own upkeep, so it needs a reason. If a vendor tells you every business needs one, that sounds great, right up until you ask which job it does. Ordinary tools that already connect through normal automation are not missing anything, and nobody should sell you a server just because the word is trending.
+
+Here is the checklist I would use:
+
+1. Write down the job you want done, in plain sentences.
+2. Ask whether every step is known ahead of time. If yes, use an API or a workflow tool and stop there.
+3. If a model needs to choose steps, check whether your tool already has an MCP server you can connect.
+4. Only build your own server when the tool is private or unusual and the choosing really matters.
+
+To pick a first job for your own business, <a href="/blog/ai-automation/small-business-automation">small business automation: what to automate first</a> walks through it.
+
+## What should I check before connecting an MCP server?
+
+Check who runs it, what it can do and what data it can reach. An MCP server gives a model real power over real accounts, so only connect servers you trust, keep write access narrow and keep a person approving anything that changes data or spends money.
+
+Claude Code's <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener" aria-label="Claude Code's MCP documentation, opens in a new tab">MCP documentation</a> is blunt about it: verify you trust each server before connecting it, because servers that fetch external content can expose you to prompt injection (text planted in a web page or message that tries to give your model new orders). The MCP tools page says the same thing from the protocol side, with a human able to deny tool calls and servers required to validate inputs.
+
+A plain API call only does the one thing you wrote. A model with a tool list can do whatever the list allows, so the list is where your caution belongs.
+
+## How I use this on real work
+
+The closest example from client work is 'Aiwi Waffles. I am building Home Base for the shop, a private app that connects to its Square account and gives the owner and staff checklists, training and handbook answers on a phone. The Square connection is a plain API call, since reading sales is one known request, and I would not put a model in the middle of it. The staff helper that answers questions from the shop's own handbook is where a model belongs, and it is built to say so when the answer is not in the handbook.
+
+If you own a business and keep hearing that you need MCP, ask what job it would do first. Plenty of the time the answer is a normal integration, which costs less and is easier to keep running. If you are a designer or developer, try an existing MCP server inside your own assistant, see which tasks it makes faster, and notice which ones you would still rather write as code. Using AI well means knowing where it earns its spot, and that is a skill worth getting dialed in.
+
+When you have a project where some steps are known and some need judgment, I can help you split it: plain code where it should be predictable, a model where it should choose. That kind of build is an investment, and it pays back in work you stop doing by hand. You can see what I do on the <a href="/services">services page</a>, and the full story of the Home Base build is in the <a href="/work/aiwi-waffles">'Aiwi Waffles case study</a>.
