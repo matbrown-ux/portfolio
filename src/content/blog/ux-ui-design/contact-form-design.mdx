@@ -1,0 +1,141 @@
+---
+title: "Contact form design: what makes people hit send"
+description: "I take apart the fields, layout, validation and spam protection of a plain HTML form, using the one on this site, so you can fix yours or build one."
+date: "2026-12-28"
+keywords: ["contact form design", "contact form ux", "web form design", "form design examples"]
+---
+
+A good contact form asks only for what you need to reply, labels every field in plain sight, and tells people what went wrong right next to the field that caused it. Keep it short, put it where people already decide to get in touch, and try a hidden honeypot field for spam before you reach for a captcha.
+
+{/* Sources read in this run: Baymard Institute (checkout form fields), Nielsen Norman Group (error-message guidelines for forms), MDN (client-side form validation), W3C WAI (form labels tutorial), web.dev (autofill in forms), Netlify docs (spam filters). */}
+
+## What makes a good contact form?
+
+A good contact form is one a tired person can finish on a phone with one thumb. Every field has a visible label, the button says what happens next, errors show up beside the field that caused them, and the whole thing still works if the JavaScript fails to load.
+
+There's so much advice out there on forms that it gets overwhelming, and most of it is about checkout pages. A contact form is a different animal, because nobody is buying anything yet. They're finding out whether you're the right person to ask, and every extra thing you make them type is another chance to close the tab.
+
+I'll use the form on this site's <a href="/contact">contact page</a> as the worked example, because I can show you exactly how it's built, including the parts I'd do differently on another project.
+
+![Four stacked wireframe boxes like form fields, the bottom one solid vermilion, with a thick black arrow curving toward it.](./images/contact-form-design-1.png)
+
+### Start from plain HTML
+
+The most reliable form is a `<form>` element with real inputs, a `<label>` for each and a real submit button. It posts without any script, and everything after that is an upgrade.
+
+The <a href="https://www.w3.org/WAI/tutorials/forms/labels/" target="_blank" rel="noopener" aria-label="W3C forms tutorial on labels, opens in a new tab">W3C's forms tutorial</a> says to connect each label to its field with the `for` attribute, which has to match the field's `id` exactly. You get two things for free: the label becomes a larger area to click or tap, and screen readers announce the right name when someone lands on the field. A placeholder can add a hint, but it can't be the label, because it disappears the moment someone starts typing.
+
+## How many fields should a contact form have?
+
+As few as you can get away with. Ask for the name and a way to reply, then add a field only when you would otherwise have to write back and ask for it. Every field you cut makes the form look shorter and takes work off the person filling it in.
+
+The best numbers I could find on this come from checkout forms, so treat them as a rough direction for contact forms. The Baymard Institute's research found that the number of fields people have to deal with matters more than the number of steps, that the average checkout had 11.3 fields in 2024, and that most sites need only 8. Their write-up on <a href="https://baymard.com/blog/checkout-flow-average-form-fields" target="_blank" rel="noopener" aria-label="Baymard Institute on checkout form fields, opens in a new tab">minimizing form fields</a> also points out that every unneeded field is worse on a phone, where typing is harder to begin with.
+
+Here's how I'd decide whether a field stays:
+
+<Terms>
+<Term name="Keep it">
+
+You can't answer without it. For almost every contact form that means a name and an email address.
+
+</Term>
+<Term name="Keep it, but make it optional">
+
+It makes the reply better, but not everyone knows the answer yet. A free-text message usually lives here.
+
+</Term>
+<Term name="Cut it">
+
+You'd ask for it on the follow-up call anyway, or you'd never look at it. A phone number you will never dial belongs here, and so does the "How did you hear about us?" dropdown with a very long list of options that nobody reads.
+
+</Term>
+</Terms>
+
+### My own form has five required fields
+
+Mine breaks the "as few as possible" rule. It asks for a name, an email, a company, a project type and a budget range, and the message is the only optional field. A service business can fairly want to know the budget before a call, so the budget field has a short pricing note beside it and nobody has to guess what things cost. If you run a bakery with a contact page, you probably want two fields and a message box.
+
+## Where should a contact form go on the page?
+
+Put it where the decision to get in touch already happened. For most small sites that means a dedicated contact page that the main navigation links to, plus a link or a short version of the form near the end of the pages that sell something.
+
+I don't have a study for this one, so it's a judgment call. Someone who reaches the bottom of a services page has just finished reading why they might hire you, so the next action should be sitting right there and not behind a footer link.
+
+On this site the form sits in its own panel on the contact page, next to a short intro. A few placement details cost nothing:
+
+1. Say what happens after they send it. A line like "I reply within a business day" is a promise you have to keep, so only write what's true for you.
+2. Give a second way to reach you, like an email address, for the people who dislike forms. The error message on this site's form does the same thing: if the send fails, it shows my email address.
+3. Make the submit button say something specific. "Send message" beats "Submit" because it names the action, and a bare "Submit" is honestly a little atrocious, since it never says what happens next. I wrote more about button design in <a href="/blog/ux-ui-design/button-states-that-convert">button states that convert</a>.
+
+![A page wireframe with a short block of text beside a form panel, and a dashed line running from the panel to an envelope.](./images/contact-form-design-2.png)
+
+## How should a contact form handle errors?
+
+Show the error next to the field it belongs to, say in plain words what to fix, and wait until the person has finished with the field before you say anything. Never wipe out what they typed, and never use color as the only sign that something is wrong.
+
+The Nielsen Norman Group's <a href="https://www.nngroup.com/articles/errors-forms-design-guidelines/" target="_blank" rel="noopener" aria-label="Nielsen Norman Group error message guidelines for forms, opens in a new tab">guidelines for error messages in forms</a> make two points I lean on. The first is to aim for inline validation, so an indicator appears near the field as soon as the person has finished with it, instead of making them hunt for the problem after submitting. The second is not to validate a field before the input is complete. Their example is a checkout that threw an error at someone for a field they hadn't touched yet, which makes a form feel like it's yelling at you.
+
+### Let the browser do the first pass
+
+HTML already does a lot of the work. MDN's guide to <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation" target="_blank" rel="noopener" aria-label="MDN guide to client-side form validation, opens in a new tab">client-side form validation</a> describes validation attributes like `required`, `minlength` and `maxlength`, and an `email` input type that checks the shape of an address, all without a line of JavaScript. Use those first.
+
+For friendlier messages, add a small script on top. MDN's example uses the `novalidate` attribute, which turns off the browser's own pop-up bubbles so your messages can take over, and puts each message in an element with `aria-live="polite"` so a screen reader announces it.
+
+This is how this site's form works. The plain HTML posts and validates by itself, and a script adds the inline messages:
+
+```ts
+form.noValidate = true // the script takes over validation, with the same rules
+
+function check(field) {
+  const message = validateContactField(field, control(field).value)
+  // show the message under the field, or clear it
+  // set aria-invalid and aria-describedby so a screen reader reads it
+}
+
+form.addEventListener('focusout', onLeave) // check a field when someone leaves it
+```
+
+If the script never loads, nothing breaks. The browser's own validation still catches the empty required fields.
+
+### The click that could disappear
+
+Checking a field the moment you leave it has one catch that I wrote a guard for. If someone presses the send button straight from a field, leaving that field runs its check, which can show or hide an error line. That can move the button between the mouse going down and coming up, and the click gets swallowed. So while the button is pressed the script skips the field check, and the submit validates every field anyway.
+
+## How do I stop spam without a captcha?
+
+Add a honeypot: a field that people never see, which bots fill in because they fill in everything. If the field comes back with anything in it, you reject the message. It costs real visitors nothing, which a captcha can't say.
+
+If your form is on Netlify, which this one is, the platform does a lot of this for you. Netlify's docs on <a href="https://docs.netlify.com/manage/forms/spam-filters/" target="_blank" rel="noopener" aria-label="Netlify docs on form spam filters, opens in a new tab">spam filters</a> say every submission is filtered with Akismet, and that you can add a honeypot field, a reCAPTCHA 2, or both for extra protection. Submissions that fail a honeypot or reCAPTCHA 2 challenge are rejected and don't land in your spam list.
+
+The honeypot takes two small pieces: a `netlify-honeypot` attribute on the form naming the hidden field, and the hidden field itself. Here's the shape of it:
+
+```html
+<form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <p hidden>
+    <label>Do not fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+  <!-- the real fields go here -->
+</form>
+```
+
+Two details matter. The `tabindex="-1"` keeps a keyboard user from landing on a field they can't see, and `autocomplete="off"` stops a browser from filling it for them, which would get a real person's message thrown out.
+
+![A vermilion arrow passing straight through a dotted trap box toward a form, while smaller black arrows veer off to the sides.](./images/contact-form-design-3.png)
+
+### Should I add a captcha as well?
+
+Start without one. A challenge makes every real person do extra work, so add it only if junk keeps getting through.
+
+## What should happen after someone sends the form?
+
+The person should see a clear confirmation straight away, and you should get the message with enough detail to reply. If either one is missing, the form has failed.
+
+On this site, the script sends the form in place, swaps it for a confirmation message and moves the address to a thanks page, which also lets my analytics count a sent message as a page view. With no JavaScript, the form posts to `/contact/thanks` instead. A hidden `subject` input sets the notification email's subject, and the script swaps in one that names the sender.
+
+One habit I'd copy into any project: set `autocomplete` values on the fields, such as `name`, `email` and `organization`. web.dev's guide to <a href="https://web.dev/learn/forms/autofill" target="_blank" rel="noopener" aria-label="web.dev guide to autofill in forms, opens in a new tab">autofill in forms</a> explains that these tell the browser what each field is, so people can fill in a form in one tap. Then test a real submission on the live site, because a form that works on your laptop can still fail on the deployed build.
+
+## How I'd build it for you
+
+The form I've been describing is the one on my contact page, and it's how I build any form: plain HTML first, validation layered on top, spam handled quietly in the background. It posts to Netlify Forms, works without JavaScript and sends the message to my inbox with a subject line that names who wrote.
+
+If you own a business and your form isn't getting messages, that's worth fixing first. A form is the last step between a visitor and a customer, so a small fix there pays back every time someone reaches it. If you're a designer or developer, steal the field test and the honeypot snippet. You can see the whole thing working on the <a href="/contact">contact page</a>, and if you want a form like it dialed in for your site, take a look at my <a href="/services">services</a> and reach out.
