@@ -1725,8 +1725,8 @@
     {
       "order": 33,
       "planned_run": "2026-12-28",
-      "status": "planned",
-      "branch": null,
+      "status": "in-review",
+      "branch": "article/do-i-need-a-website-for-my-business",
       "topic": "technical-seo",
       "cluster": "Local SEO and Google Business Profile",
       "role": "spoke",
