@@ -1,0 +1,132 @@
+---
+title: "Keeping AI-generated UI on brand: design system rules for Claude Code"
+seoTitle: Claude Code design system rules for on-brand UI
+description: "For designers and owners using AI to build pages: four layers that keep the output on brand, and which of my own rules I still have to turn into checks."
+date: "2026-11-16"
+keywords: ["claude code frontend", "claude code design system", "claude.md best practices", "claude code design", "ai slop ui"]
+---
+
+To keep Claude Code's UI on brand, use four layers. Put your design decisions in code as tokens. Put the rules in a short CLAUDE.md. Put taste and multi-step procedures in skills. Then turn anything that must never slip into a test or build check, because Anthropic's docs say Claude treats CLAUDE.md as context, not enforced configuration.
+
+## How do I make Claude Code use my design tokens?
+
+Define the tokens in code, name them for what they are, and tell Claude in one line where they live and that it must use them. A token file gives Claude something concrete to read, and a rule that points at the file gives it a reason to look. Tokens alone are not enough, because nothing stops a hex code from sneaking in.
+
+There's a lot of advice out there on this, and most of it is a long list of files, which gets overwhelming fast. A design token is a named design decision, like "ink" for your text color, stored in one place. I wrote the full explanation in [design tokens explained](/blog/design-systems/design-tokens-explained). What matters here is that a name is something both you and Claude can say out loud.
+
+This site's whole color system is five lines in `src/styles/global.css`:
+
+```css
+@theme {
+  --color-ivory: #f4f0e6;
+  --color-ink: #0c0c0c;
+  --color-vermilion: #f86343;
+  --color-stone: #e4dfd3;
+  --color-line-dark: rgb(244 240 230 / 0.16);
+}
+```
+
+In Tailwind CSS version 4, the <a href="https://tailwindcss.com/docs/theme" target="_blank" rel="noopener" aria-label="Tailwind CSS theme variables documentation, opens in a new tab">theme variables documentation</a> says variables in the color namespace make new utilities available, so `--color-vermilion` becomes `bg-vermilion` and `text-vermilion`. That helps Claude, because the right answer is now the short one to type. The project instructions add one sentence: tokens live in `@theme`, and nobody hardcodes an off-palette color.
+
+### Does that actually stop an off-palette color?
+
+Not on its own. The same Tailwind docs show that adding `--color-*: initial` inside `@theme` removes every default color utility, so only your own names work. My `@theme` block doesn't do that, which means `bg-red-500` would still compile on this site if Claude typed it. The palette rule is written down, and I haven't turned it into a check yet, which is a little embarrassing for someone writing an article about checks. Resetting the default palette is the cheapest fix I know of, and I should add it.
+
+## How do I stop AI-built pages looking generic?
+
+Give Claude a narrow set of choices and a way to see its own output. Generic UI usually comes from a wide-open prompt, where the model picks the most common answer for every decision. A written palette, a type system and a few layout rules remove most of those decisions, and a skill can carry the taste that a rule file cannot.
+
+The name for the generic result is AI slop UI, and it comes from what I call the preschool version of using AI: one prompt, ship whatever comes back. I'm openly pro AI, and the problem is leaving every decision open. The typical result looks great for about four seconds, and then you notice it could belong to any company in the world.
+
+Two things help, and they do different jobs.
+
+<Terms>
+
+<Term name="Rules say what is decided">
+
+"Ivory is the page, ink is the text, vermilion is the only accent." "Display type never breaks inside a word." These are facts about your brand, and they belong in a file Claude reads every session.
+
+</Term>
+
+<Term name="Skills say how to think">
+
+A skill is a packaged set of instructions. The <a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener" aria-label="Claude Code skills documentation, opens in a new tab">Claude Code skills documentation</a> says "Unlike CLAUDE.md content, a skill's body loads only when it's used," which makes a skill the right home for a long design procedure that you don't want in context all day.
+
+</Term>
+
+</Terms>
+
+### What should a rules file actually say?
+
+Say what is decided, and say it so you can check it. The <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener" aria-label="Claude Code memory documentation, opens in a new tab">Claude Code memory documentation</a> asks for instructions "concrete enough to verify," and gives "Run `npm test` before committing" as the model, against the vague "Test your changes." It also recommends a target of under 200 lines per CLAUDE.md file, because longer files use more context and reduce adherence.
+
+Here's how that turns into design rules:
+
+| Vague rule | Rule you can verify |
+| --- | --- |
+| Use our brand colors | Colors come from `@theme` in `global.css`, and none sit off the palette |
+| Make the type look good | Display text uses the `type-display` class; body text is Archivo |
+| Keep animation smooth | Every duration and ease is imported from `motionTokens.ts` |
+| Be careful with accessibility | Text on a vermilion fill is ink |
+
+## Should design rules live in prompts, docs or tests?
+
+Put each rule where its cost of breaking matches the effort of keeping it. A prompt lasts one conversation. A docs file like CLAUDE.md lasts every session but is only advice. A test or build check runs every time and fails loudly. Use docs for taste, and use checks for anything you would be upset to find in production.
+
+Anthropic's own wording explains why. The memory page says Claude treats CLAUDE.md files "as context, not enforced configuration." A second line on the same page says that to block an action regardless of what Claude decides, you use a PreToolUse hook instead. So if you are relying on a sentence in a markdown file to protect your brand, you're relying on a strong suggestion, and that's about as legally binding as a sticky note on the fridge.
+
+The LogRocket article on <a href="https://blog.logrocket.com/teach-ai-assistants-design-system/" target="_blank" rel="noopener" aria-label="LogRocket on teaching AI assistants your design system, opens in a new tab">teaching AI assistants a design system</a> says the same thing in plainer words: "Markdown gives the assistant task context; it does not train the model or guarantee that it follows every rule." Its demo adds small scripts that flag hex values, arbitrary values and default palette classes. The author is honest about the limit, calling the scanner "a repeatable check for specific conventions, not a complete measure of UI quality."
+
+### Where does each kind of rule go?
+
+1. **Taste and direction** go in skills and in a design file. They are judgment calls, so a reviewer (you) has to make them anyway.
+2. **Facts about the brand** go in CLAUDE.md, in short verifiable lines. Keep them under the 200-line target.
+3. **Rules with a clear yes or no** go in a build check or a test.
+4. **Actions that must never happen** go in a hook.
+
+Most of what you'll read online stops at the second item. People skip the fourth because it feels like overkill, until the first time an agent does the one thing you told it not to.
+
+{/* IMAGE 1: four stacked layers of boxes, from loose on top to tightly locked at the bottom, showing where each kind of rule lives */}
+
+## Can a build step catch design system violations from AI code?
+
+Yes, for anything you can describe as a pattern. A build step can scan output for hardcoded colors, banned characters or forbidden spellings and fail the build with the page and the rule named. It cannot judge whether a layout looks good. Use it for the rules with a yes or no answer and leave taste to a human.
+
+This site does that for its copy rules. `npm run build` runs `scripts/check-dist` after Astro builds, and the script fails the build when a page has an em dash, an en dash, an emoji or a symbol character, a common British spelling, a missing title or a missing description. The rule in `CLAUDE.md` for all of it is short: fix the page, not the rule. A sentence in the instructions can quietly stop being true, and a failing build can't.
+
+Here is the kind of pattern it uses, as an example you can adapt. This one catches a symbol glyph such as an arrow, because the site's fonts only carry Latin letters:
+
+```js
+const SYMBOL = /(?![\u00A9\u00AE])[\p{Extended_Pictographic}\u2190-\u21FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]/u
+```
+
+It's a regular expression run over every built page, and nothing about it is clever.
+
+{/* IMAGE 2: a row of page wireframes moving along a belt past a gate, one page with a vermilion warning block stopped at the gate */}
+
+### Can a hook stop the agent before it does something?
+
+Yes. The <a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener" aria-label="Claude Code hooks guide, opens in a new tab">Claude Code hooks guide</a> describes hooks as giving "deterministic control," so that "certain actions always happen rather than relying on the LLM to choose to run them." A PreToolUse hook runs before a tool call and can block it.
+
+This repo has one. `.claude/settings.json` registers a PreToolUse hook on shell commands and file edits, and the script it runs refuses a commit command that skips the git hooks, such as `--no-verify`. It guards a testing rule, but the shape works for a brand too: write the rule once, then make the tool refuse the wrong move.
+
+### What is still just a written rule on my site?
+
+Quite a lot. The palette rule, the "display type never breaks inside a word" rule and the "animation timing comes from one file" rule are all sentences in `CLAUDE.md` and `DESIGN.md`. The display type rule exists because a long word once lost its last letter to the next line in a narrow column. The note I wrote says to check the longest real word in every display-type slot at desktop and phone widths, and that is a habit, not a test.
+
+## A layered setup you can copy
+
+Start small and add a layer when a rule fails. You need the first two on day one, and then you watch what Claude gets wrong.
+
+{/* IMAGE 3: a small generic page wireframe wrapped in a loose outer frame and a tight inner frame, suggesting layers of guardrails */}
+
+1. **Write your tokens.** Five to fifteen is plenty. Use plain names.
+2. **Write a short rules file.** A page or two, in lines you can verify. Point it at the token file.
+3. **Add a skill for taste** only when you find yourself pasting the same design instructions into chat.
+4. **Promote a rule to a check** the second time Claude breaks it. The first time is a lesson, and the second is a pattern.
+
+## Where to go from here
+
+Rules in a file shape Claude's behavior, and checks protect your brand. I run this site on both. The tokens and the written rules keep most of the work on brand, and the build fails on the rules that have a yes or no answer. The larger system is in [how to create a design system for a small team](/blog/design-systems/how-to-create-a-design-system), and the [agentic workflows](/blog/agentic-workflows) topic covers working with AI agents inside guardrails.
+
+If you own a business, cheap AI output needs a system around it, and that system is an investment with a return. It's what keeps your site looking like yours after the fiftieth page instead of like a template. If you design or build for a living, try promoting your single most-broken rule to a check this week and see how it feels. If you'd like a set of tokens, rules and checks dialed in for your site or product, take a look at my <a href="/services">services</a> and get in touch.
